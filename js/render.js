@@ -136,6 +136,52 @@
       }
     }
     state.terrain = c;
+    state.rebakeScaled = bakeScaled;
+    state.tS = null;
+  }
+
+  /* Terrain pre-scaled to device pixels at the current zoom, so each frame is one 1:1 blit
+     with no resampling. Rebuilt when zoom or backing-store density changes. */
+  function bakeScaled(state) {
+    var sc = state.cam.zoom * (state.view.dpr || 1);
+    var w = Math.ceil(state.terrain.width * sc);
+    var h = Math.ceil(state.terrain.height * sc);
+    state.tS = null;
+    if (w * h > 14e6 || w < 2 || h < 2) return;
+    var c = state.tSCanvas || document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    var cx = c.getContext('2d', { alpha: false });
+    cx.imageSmoothingEnabled = true;
+    cx.imageSmoothingQuality = 'high';
+    cx.drawImage(state.terrain, 0, 0, w, h);
+    state.tSCanvas = c;
+    state.tS = c;
+    state.tSs = sc;
+  }
+
+  function terrainFast(ctx, state, dpr) {
+    var sc = state.cam.zoom * dpr;
+    if (!state.tS || Math.abs(state.tSs - sc) > 0.002) {
+      if (state._lastSc === sc) {
+        if (++state._stableN > 8 && state.terrain) bakeScaled(state);
+      } else { state._lastSc = sc; state._stableN = 0; }
+      if (!state.tS || Math.abs(state.tSs - sc) > 0.002) return false;
+    }
+    var T = state.tS;
+    var sx = state.cam.x * sc;
+    var sy = state.cam.y * sc;
+    var ix = Math.floor(sx);
+    var iy = Math.floor(sy);
+    var wd = Math.ceil(state.view.w * dpr) + 1;
+    var hd = Math.ceil(state.view.h * dpr) + 1;
+    var x0 = Math.max(0, ix);
+    var y0 = Math.max(0, iy);
+    var x1 = Math.min(T.width, ix + wd);
+    var y1 = Math.min(T.height, iy + hd);
+    if (x1 <= x0 || y1 <= y0) return true;
+    ctx.drawImage(T, x0, y0, x1 - x0, y1 - y0, (x0 - sx) / dpr, (y0 - sy) / dpr, (x1 - x0) / dpr, (y1 - y0) / dpr);
+    return true;
   }
 
   function frameOf(state, e) {
@@ -388,11 +434,12 @@
     }
     ctx.save();
     ctx.translate(shakeX, shakeY);
+    var fastTerrain = terrainFast(ctx, state, dpr);
     ctx.translate(-state.cam.x * state.cam.zoom, -state.cam.y * state.cam.zoom);
     ctx.scale(state.cam.zoom, state.cam.zoom);
 
     /* 1. terrain + baked ground decor */
-    if (state.terrain) {
+    if (state.terrain && !fastTerrain) {
       var x0 = Math.max(0, state.cam.x - 8);
       var y0 = Math.max(0, state.cam.y - 8);
       var x1 = Math.min(state.terrain.width, state.cam.x + state.view.w / state.cam.zoom + 8);

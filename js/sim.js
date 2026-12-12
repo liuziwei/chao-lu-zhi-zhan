@@ -183,6 +183,9 @@
           pk = parent[pk];
         }
         path.reverse();
+        /* the unit is already inside the start tile: do not send it to that tile's centre first
+           (that can be backwards, straight into a mine or crowd) */
+        if (path.length > 1 && sx === Math.floor(x0) && sy === Math.floor(y0)) path.shift();
         if (walkable(state, Math.floor(x1), Math.floor(y1))) path[path.length - 1] = { x: x1, y: y1 };
         return path;
       }
@@ -498,7 +501,33 @@
     if (tgt.hp <= 0) kill(state, tgt, fac);
   }
 
+  /* A goal on a blocked tile (water, mine, tree, building) can never be reached, so the
+     unit would shuffle at its edge forever. Snap it to the closest walkable tile centre. */
+  function snapGoal(state, dest) {
+    var gx = Math.floor(dest.x);
+    var gy = Math.floor(dest.y);
+    if (walkable(state, gx, gy)) return dest;
+    var best = null;
+    var bd = 1e9;
+    for (var r = 1; r <= 8 && !best; r++) {
+      for (var dy = -r; dy <= r; dy++) {
+        for (var dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          if (!walkable(state, gx + dx, gy + dy)) continue;
+          var cx = gx + dx + 0.5;
+          var cy = gy + dy + 0.5;
+          var d = (cx - dest.x) * (cx - dest.x) + (cy - dest.y) * (cy - dest.y);
+          if (d < bd) { bd = d; best = { x: cx, y: cy }; }
+        }
+      }
+    }
+    return best;
+  }
+
   function moveToward(state, unit, dest, dt) {
+    var snapped = snapGoal(state, dest);
+    if (!snapped) { unit.moving = false; return true; }
+    dest = snapped;
     unit.moving = true;
     var dx = dest.x - unit.tx;
     var dy = dest.y - unit.ty;
@@ -550,9 +579,32 @@
     if (dir != null) unit.dir = dir;
   }
 
+  /* Each worker claims its own tile beside a mine, tree or hall. Sharing one tile pinned
+     the middle worker between its neighbours and the mine edge, so it could not leave. */
   function approach(state, unit, ent) {
     if (ent.cls === 'unit') return { x: ent.tx, y: ent.ty };
-    return nearestAdjacent(state, ent, unit) || { x: ent.tx + ent.sw / 2, y: ent.ty + ent.sh / 2 };
+    if (unit._spotFor === ent.id && unit._spot && walkable(state, Math.floor(unit._spot.x), Math.floor(unit._spot.y))) return unit._spot;
+    var best = null;
+    var bs = 1e9;
+    for (var y = ent.ty - 1; y <= ent.ty + ent.sh; y++) {
+      for (var x = ent.tx - 1; x <= ent.tx + ent.sw; x++) {
+        if (x >= ent.tx && x < ent.tx + ent.sw && y >= ent.ty && y < ent.ty + ent.sh) continue;
+        if (!walkable(state, x, y)) continue;
+        var cx = x + 0.5;
+        var cy = y + 0.5;
+        var score = Math.hypot(cx - unit.tx, cy - unit.ty);
+        for (var i = 0; i < state.ents.length; i++) {
+          var o = state.ents[i];
+          if (o === unit || o.cls !== 'unit' || o._spotFor !== ent.id || !o._spot) continue;
+          if (Math.floor(o._spot.x) === x && Math.floor(o._spot.y) === y) score += 1.6;
+        }
+        if (score < bs) { bs = score; best = { x: cx, y: cy }; }
+      }
+    }
+    if (!best) return { x: ent.tx + ent.sw / 2, y: ent.ty + ent.sh / 2 };
+    unit._spotFor = ent.id;
+    unit._spot = best;
+    return best;
   }
 
   function tickCombat(state, unit, tgt, dt) {
@@ -764,6 +816,12 @@
       }
     } else if (order && order.t === 'move') {
       if (moveToward(state, unit, { x: order.x, y: order.y }, dt)) unit.order = null;
+      else {
+        /* no progress for 2s (boxed in by crowd/terrain): give up instead of freezing on "move" */
+        var pg = unit._prog;
+        if (!pg || Math.hypot(unit.tx - pg.x, unit.ty - pg.y) > 0.25) unit._prog = { x: unit.tx, y: unit.ty, t: 0 };
+        else if ((pg.t += dt) > 2) { unit.order = null; unit._prog = null; }
+      }
     } else if (order && order.t === 'gather') {
       tickGather(state, unit, dt);
     } else if (order && order.t === 'build') {
@@ -961,8 +1019,11 @@
         if (d < min) {
           var push = (min - d) * 0.35;
           dx /= d; dy /= d;
-          us[a].tx -= dx * push; us[a].ty -= dy * push;
-          us[b].tx += dx * push; us[b].ty += dy * push;
+          /* a walking unit shoulders through standing ones instead of being pinned by them */
+          var wa = us[a].moving && !us[b].moving ? 0.15 : us[b].moving && !us[a].moving ? 1.85 : 1;
+          var wb = 2 - wa;
+          us[a].tx -= dx * push * wa; us[a].ty -= dy * push * wa;
+          us[b].tx += dx * push * wb; us[b].ty += dy * push * wb;
         }
       }
     }
@@ -1011,7 +1072,7 @@
       var ang = n <= 1 ? 0 : (i / n) * Math.PI * 2;
       var rad = n <= 1 ? 0 : 0.42;
       u.order = { t: 'move', x: gx + Math.cos(ang) * rad, y: gy + Math.sin(ang) * rad };
-      u.path = null; u.swinging = false;
+      u.path = null; u.swinging = false; u._prog = null;
     });
     state.marker = { gx: gx, gy: gy, life: 1.1 };
   }

@@ -18,6 +18,7 @@
   /* Default landscape zoom: v2 units (~80 px tall @1x) read at ~48 pt and the v1
      3x3 main hall stays under ~60% of a 390 pt screen. */
   var DEFAULT_ZOOM = 0.6;
+  var RES_TIERS = [0, 1.0, 0.75, 0.6];
   var manifestRef = null;
   var fpsFrames = 0;
   var fpsLast = 0;
@@ -43,7 +44,10 @@
     var r = stage.getBoundingClientRect();
     var raw = window.devicePixelRatio || 1;
     var cap = Math.min(r.width, r.height) < 520 ? 1.5 : 2;
-    var dpr = state.forceDpr ? state.forceDpr : Math.max(1, Math.min(raw, cap));
+    var base = Math.max(1, Math.min(raw, cap));
+    var tier = state.quality ? (state.quality.res || 0) : 0;
+    /* governor render-resolution tiers: backing store shrinks, CSS upscales it */
+    var dpr = state.forceDpr ? state.forceDpr : (tier === 0 ? base : Math.min(base, RES_TIERS[tier]));
     var canvas = state.canvas;
     canvas.style.width = r.width + 'px';
     canvas.style.height = r.height + 'px';
@@ -78,6 +82,7 @@
       paused: !!state.paused,
       rotateHold: !!state.rotateHold,
       quality: state.quality ? state.quality.level : 2,
+      resTier: state.quality ? (state.quality.res || 0) : 0,
       fxShake: state.fxShake !== false,
       time: state.time,
       attacking: (function () {
@@ -148,6 +153,16 @@
     screenOf: screenOf,
     clientOfTile: clientOfTile,
     entities: entities,
+    unit: function (id) {
+      var e = state && state.byId.get(id);
+      if (!e) return null;
+      return { tx: e.tx, ty: e.ty, order: e.order, path: e.path, moving: e.moving, swinging: e.swinging, anim: e.anim, cargo: e.cargoType, walk: Sim.walkable(state, Math.floor(e.tx), Math.floor(e.ty)) };
+    },
+    occRow: function (y, x0, x1) {
+      var o = [];
+      for (var x = x0; x <= x1; x++) o.push(Sim.walkable(state, x, y) ? '.' : '#');
+      return o.join('');
+    },
     setSpeed: function (n) { if (state) state.speed = Number(n) || 1; },
     focus: function (gx, gy, zoom) {
       if (!state) return;
@@ -187,6 +202,11 @@
     }
   }
 
+  function applyRes() {
+    resize();
+    if (state && state.rebakeScaled) state.rebakeScaled(state);
+  }
+
   function applyQuality(q) {
     if (q.level >= 2) {
       q.particleMul = 1; q.shadows = true; q.vignette = true; q.glow = true; q.smooth = 'medium';
@@ -206,14 +226,37 @@
     q.fpsEma = q.fpsEma == null ? inst : q.fpsEma * 0.9 + inst * 0.1;
     q.cool = Math.max(0, (q.cool || 0) - real);
     if (q.warm < 2.5 || q.cool > 0) return;
-    if (q.fpsEma < 40 && q.level > 0) {
-      q.level--;
-      applyQuality(q);
+    q.noUp = Math.max(0, (q.noUp || 0) - real);
+    /* An upgrade that gets undone within 30s means the higher tier does not fit this device:
+       back off exponentially so the screen does not flicker between tiers. */
+    function down() {
+      if (q.lastUp != null && q.warm - q.lastUp < 30) q.holdBase = Math.min(300, (q.holdBase || 20) * 2);
+      q.noUp = q.holdBase || 20;
       q.cool = 2.4;
-    } else if (q.fpsEma > 55 && q.level < 2) {
-      q.level++;
-      applyQuality(q);
+    }
+    if (q.fpsEma < 40) {
+      if (q.level > 0) {
+        q.level--;
+        applyQuality(q);
+        down();
+      } else if ((q.res || 0) < RES_TIERS.length - 1) {
+        q.res = (q.res || 0) + 1;
+        applyRes();
+        down();
+        q.fpsEma = 45;
+      }
+    } else if (q.fpsEma > 55 && q.noUp <= 0) {
+      if ((q.res || 0) > 0) {
+        q.res--;
+        applyRes();
+        q.fpsEma = 50;
+      } else if (q.level < 2) {
+        q.level++;
+        applyQuality(q);
+      } else return;
+      q.lastUp = q.warm;
       q.cool = 3.2;
+      q.noUp = q.holdBase || 20;
     }
   }
 

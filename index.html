@@ -68,9 +68,11 @@
     border-image: var(--btn) var(--btn-slice) fill / calc(var(--s) * 16px) stretch;
     background: transparent;
   }
-  .cmd img { width: calc(var(--s) * 34px); height: calc(var(--s) * 34px); margin: calc(var(--s) * -12px) 0 calc(var(--s) * -2px); pointer-events: none; }
-  .cmd b { font-size: calc(var(--s) * 11px); line-height: 1; white-space: nowrap; text-shadow: 0 1px 2px #000; margin-bottom: calc(var(--s) * -10px); }
-  .cmd small { position: absolute; right: calc(var(--s) * -12px); top: calc(var(--s) * -13px); font-size: calc(var(--s) * 9px); color: #ffe7a0; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+  /* children are positioned against the whole cell (56x56 design px), not the 24px content box */
+  .cmd img { position: absolute; left: calc(var(--s) * 11px - var(--s) * 16px); top: calc(var(--s) * 3px - var(--s) * 16px); width: calc(var(--s) * 34px); height: calc(var(--s) * 34px); pointer-events: none; }
+  .cmd b { position: absolute; left: calc(var(--s) * -16px); width: calc(var(--s) * 56px); top: calc(var(--s) * 35px - var(--s) * 16px); text-align: center; font-size: calc(var(--s) * 11px); line-height: calc(var(--s) * 12px); white-space: nowrap; text-shadow: 0 1px 2px #000; }
+  .cmd small { position: absolute; left: calc(var(--s) * -16px); width: calc(var(--s) * 56px); top: calc(var(--s) * 46px - var(--s) * 16px); text-align: center; font-size: calc(var(--s) * 8.5px); line-height: calc(var(--s) * 9px); color: #ffe7a0; text-shadow: 0 1px 2px #000; white-space: nowrap; letter-spacing: -0.2px; }
+  .cmd.nosub b { top: calc(var(--s) * 40px - var(--s) * 16px); font-size: calc(var(--s) * 12px); }
   .cmd:active, .cmd.on { border-image-source: var(--btn-pressed); }
   .cmd:disabled { border-image-source: var(--btn-disabled); color: #b7aa96; }
   .cmd:disabled img { opacity: 0.5; }
@@ -127,8 +129,9 @@
   .overlay[hidden] { display: none !important; }
   .card {
     width: min(440px, 100%);
-    max-height: min(78vh, 640px);
-    overflow: auto;
+    max-height: 100%;
+    display: flex; flex-direction: column;
+    overflow: hidden;
     background: linear-gradient(180deg, #f4e6c8, #e4d0a4);
     color: #2c2418;
     border: 3px solid #8a6430;
@@ -136,12 +139,22 @@
     padding: 16px 16px 18px;
     box-shadow: 0 16px 40px rgba(0,0,0,0.4);
   }
-  .card h2 { margin: 0 0 8px; font-size: 28px; text-align: center; }
+  .card h2 { margin: 0 0 8px; font-size: 28px; text-align: center; flex: none; }
+  /* the text scrolls; the title and the button stay inside the viewport */
+  .card-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+  @media (max-height: 460px) {
+    .overlay { padding: 6px calc(10px + env(safe-area-inset-right)) 6px calc(10px + env(safe-area-inset-left)); }
+    .card { padding: 8px 14px 10px; border-radius: 12px; width: min(560px, 100%); }
+    .card h2 { font-size: 20px; margin-bottom: 4px; }
+    .card h3 { margin: 8px 0 2px; font-size: 14px; }
+    .card p, .card li { font-size: 13px; line-height: 1.35; margin-bottom: 4px; }
+    .card .go { min-height: 44px; margin-top: 8px; font-size: 16px; }
+  }
   .card h3 { margin: 12px 0 4px; font-size: 16px; }
   .card p, .card li { font-size: 14px; line-height: 1.45; margin: 0 0 6px; }
   .card ol, .card ul { margin: 0 0 6px; padding-left: 1.2em; }
   .card .go {
-    display: block; width: 100%; margin-top: 12px;
+    display: block; width: 100%; margin-top: 12px; flex: none;
     min-height: 48px; font: inherit; font-size: 18px; font-weight: 800;
     background: #1a4e58; color: #f6edd8; border: 2px solid #8a6430; border-radius: 10px;
   }
@@ -185,6 +198,7 @@
   <div id="help" class="overlay" hidden>
     <div class="card">
       <h2>潮炉之战</h2>
+      <div class="card-body">
       <p>请横屏游玩。竖屏时会出现提示，对局暂停，转回横屏后继续。</p>
       <p>你是潮汐城邦。炉岩氏族从内陆压来。摧毁对方主城即胜，自己的主城被毁即败。</p>
       <h3>资源</h3>
@@ -199,7 +213,7 @@
         <li>单指拖动：平移地图。</li>
         <li>点一下：选中。已选部队时，点地面移动，点敌人攻击，点矿或树则采集。</li>
         <li>「框选」打开后，单指拖动变成拉框多选。再点一次关闭。此时仍可用双指拖动来平移。</li>
-        <li>双指拖动：始终平移。</li>
+        <li>双指拖动：始终平移。双指捏合或张开：缩放地图。</li>
       </ul>
       <h3>鼠标</h3>
       <ul>
@@ -207,6 +221,7 @@
         <li>右键移动、攻击或采集。中键拖动平移，滚轮缩放。</li>
       </ul>
       <p>攻击键：下一指点在地面是进攻推进，点在敌人身上是集火。巡逻会在两点之间来回并顺路交战。</p>
+      </div>
       <button id="help-go" class="go" type="button">开始游戏</button>
     </div>
   </div>

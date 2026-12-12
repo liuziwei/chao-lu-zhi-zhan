@@ -72,6 +72,7 @@
     var strong = document.createElement('b');
     strong.textContent = label;
     b.appendChild(strong);
+    if (!sub) b.classList.add('nosub');
     if (sub) {
       var small = document.createElement('small');
       small.textContent = sub;

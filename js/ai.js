@@ -262,7 +262,11 @@
         var hs = bestSpot(state, fac, 'house') || findSpot(state, fac, 'house');
         var hw = hs && closestWorker(state, fac, hs.tx, hs.ty);
         if (hw) g.Sim.place(state, fac, 'house', hs.tx, hs.ty, hw);
-      } else if (housesUp >= 1 && barracksUp >= 1 && cap - reserved <= 2 && housesAny < 2) {
+      } else if (barracksUp >= 1 && barracksAny < 3 && ply.gold >= 330 && ply.wood >= 110 && housesAny >= 1) {
+        var bs2 = bestSpot(state, fac, 'barracks') || findSpot(state, fac, 'barracks');
+        var bw2 = bs2 && closestWorker(state, fac, bs2.tx, bs2.ty);
+        if (bw2) g.Sim.place(state, fac, 'barracks', bs2.tx, bs2.ty, bw2);
+      } else if (housesUp >= 1 && barracksUp >= 1 && cap - reserved <= 4 && housesAny < 4) {
         var hs2 = bestSpot(state, fac, 'house') || findSpot(state, fac, 'house');
         var hw2 = hs2 && closestWorker(state, fac, hs2.tx, hs2.ty);
         if (hw2) g.Sim.place(state, fac, 'house', hs2.tx, hs2.ty, hw2);
@@ -278,7 +282,7 @@
     var armyQueued = queuedKind(state, fac, 'melee') + queuedKind(state, fac, 'ranged');
     barracks.forEach(function (b) {
       if (b.queue.length >= 2) return;
-      if (army.length + armyQueued >= 10) return;
+      if (army.length + armyQueued >= 14) return;
       if (cap - reserved <= 0) return;
       var melee = count(state, fac, 'melee', false) + queuedKind(state, fac, 'melee');
       var ranged = count(state, fac, 'ranged', false) + queuedKind(state, fac, 'ranged');
@@ -303,7 +307,7 @@
       }
       if (raider && army.length) g.Sim.orderAttack(state, army.filter(function (u) { return !u.order || u.order.t !== 'attack'; }), raider.tx, raider.ty);
     }
-    if (!state.playerAssault && army.length >= 6) {
+    if (!state.playerAssault && army.length >= 9) {
       state.playerAssault = true;
       g.Sim.orderAttack(state, army, hx, hy);
       g.Sim.log(state, 'player attack-move ' + army.length);
