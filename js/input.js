@@ -102,6 +102,19 @@
       state.arm = null;
       return;
     }
+    /* With own units selected, only a tap clearly on an own sprite body selects it;
+       a tap on the ground beside or in front of it moves the selection there. */
+    if (picked && picked.fac === 'a' && (picked.cls === 'unit' || picked.cls === 'building') &&
+      unitsOf(state).length && !g.Render.onBody(state, picked, sx, sy)) {
+      var grid2 = grid;
+      var under = null;
+      for (var k = 0; k < state.ents.length; k++) {
+        var re = state.ents[k];
+        if (re.remove || re.dead || (re.kind !== 'tree' && re.kind !== 'mine')) continue;
+        if (grid2.gx >= re.tx && grid2.gx < re.tx + re.sw && grid2.gy >= re.ty && grid2.gy < re.ty + re.sh) under = re;
+      }
+      picked = under;
+    }
     if (picked && picked.fac === 'a' && (picked.cls === 'unit' || picked.cls === 'building')) {
       state.selected = new Set([picked.id]);
       state.placement = null;

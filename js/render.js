@@ -724,6 +724,77 @@
     }
   }
 
+  /* Strict hit test on the drawn sprite, used when own units are selected so a tap on
+     nearby ground issues a move instead of selecting. Units: the opaque sprite box.
+     Buildings: inside the footprint diamond and not on its front (ground) half.
+     Trees/mines keep the footprint test so gather taps still land. */
+  var BODY = { worker: [26, 74], melee: [28, 82], ranged: [24, 80] };
+  var ALPHA = {};
+  function alphaOf(asset) {
+    if (!asset || !asset.img || !asset.img.width) return null;
+    var key = asset.key || asset.img.src;
+    if (ALPHA[key] !== undefined) return ALPHA[key];
+    var out = null;
+    try {
+      var c = document.createElement('canvas');
+      c.width = asset.img.width; c.height = asset.img.height;
+      var cx = c.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(asset.img, 0, 0);
+      out = { d: cx.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height };
+    } catch (err) { out = null; }
+    ALPHA[key] = out;
+    return out;
+  }
+  function onBody(state, e, sx, sy) {
+    var w = g.Sim.entWorld(state, e);
+    var p = screenToWorld(state, sx, sy);
+    var dx = p.x - w.x, dy = p.y - w.y;
+    var pad = 3 / (state.cam.zoom || 1);
+    if (e.cls === 'unit') {
+      var b = BODY[e.kind] || [26, 78];
+      if (Math.abs(dx) > b[0] + pad || dy > 3 + pad || dy < -b[1] - pad) return false;
+      var fr = frameOf(state, e);
+      var al = fr && alphaOf(fr.asset);
+      if (!al) return true;
+      var ex = fr.extra || 1;
+      var asc = fr.asset.scale || 1;
+      var px = Math.floor((dx / ex + fr.asset.ax) * asc) + fr.col * fr.asset.frameW, py = Math.floor((dy / ex + fr.asset.ay) * asc) + (e.dir || 0) * fr.asset.frameH;
+      if (px < 0 || py < 0 || px >= al.w || py >= al.h) return false;
+      if (al.d[(py * al.w + px) * 4 + 3] > 40) return true;
+      /* small finger tolerance: accept if an opaque pixel is within pad */
+      var rp = Math.ceil(pad / ex * asc);
+      for (var oy = -rp; oy <= rp; oy++) for (var ox = -rp; ox <= rp; ox++) {
+        var xx = px + ox, yy = py + oy;
+        if (xx < 0 || yy < 0 || xx >= al.w || yy >= al.h) continue;
+        if (al.d[(yy * al.w + xx) * 4 + 3] > 40) return true;
+      }
+      return false;
+    }
+    if (e.cls === 'building') {
+      var hw = (e.sw >= 3 ? 192 : 128);
+      if (Math.abs(dx) > hw + pad) return false;
+      if (dy > 4 + pad) return false;
+      if (dy > -10 && Math.abs(dx) > hw * 0.8) return false;
+      /* Back half of the footprint and the sprite above it: opaque sprite pixels are the body. */
+      if (dy <= 0 || Math.abs(dx) / hw + Math.abs(dy) / (hw / 2) <= 1.0 + pad / hw || dy < -hw / 2) {
+        var fb = frameOf(state, e);
+        var ab = fb && alphaOf(fb.asset);
+        if (ab) {
+          var sb = fb.asset.scale || 1;
+          var bx = Math.floor((dx + fb.asset.ax) * sb) + fb.col * fb.asset.frameW, by = Math.floor((dy + fb.asset.ay) * sb);
+          var rb = Math.ceil(pad * sb);
+          for (var yy2 = by - rb; yy2 <= by + rb; yy2++) for (var xx2 = bx - rb; xx2 <= bx + rb; xx2++) {
+            if (xx2 < 0 || yy2 < 0 || xx2 >= ab.w || yy2 >= ab.h) continue;
+            if (ab.d[(yy2 * ab.w + xx2) * 4 + 3] > 40) return true;
+          }
+          return false;
+        }
+      }
+      return dy <= 0 && Math.abs(dx) <= hw * 0.8;
+    }
+    return true;
+  }
+
   function pick(state, sx, sy, slop) {
     slop = slop || 1;
     var bestU = null;
@@ -819,6 +890,7 @@
     worldToScreen: worldToScreen,
     screenToWorld: screenToWorld,
     screenToGrid: screenToGrid,
-    pick: pick
+    pick: pick,
+    onBody: onBody
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

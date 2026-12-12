@@ -15,7 +15,7 @@ def run(variant, dname):
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
         ctx = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, is_mobile=True, has_touch=True)
         pg = ctx.new_page()
-        pg.goto(BASE + '?play=1')
+        pg.goto(BASE + '?play=1&debug=1')
         pg.wait_for_function('window.__RUSH && window.__RUSH.ready', timeout=60000)
         pg.evaluate('window.__RUSH.setSpeed(4)')
         if variant == 'mid':

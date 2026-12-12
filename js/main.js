@@ -146,7 +146,11 @@
     });
   }
 
-  window.__RUSH = {
+  /* Debug/test hooks exist only with ?debug (or the test params ?autotest / ?scenario / ?fps=1). */
+  var DEBUG = q.has('debug') || !!OPTS.autotest || !!OPTS.scenario || OPTS.showFps;
+  var HOOK = { ready: false, errors: [] };
+  if (DEBUG) window.__RUSH = HOOK;
+  Object.assign(HOOK, {
     ready: false,
     errors: [],
     snapshot: snapshot,
@@ -173,11 +177,11 @@
     resetProf: function () {
       if (state && state.prof) state.prof.sim = state.prof.draw = state.prof.ui = state.prof.frame = 0;
     }
-  };
+  });
 
   window.addEventListener('error', function (e) {
     var msg = String(e.message || e);
-    window.__RUSH.errors.push(msg);
+    HOOK.errors.push(msg);
     if (state) state.errors.push(msg);
   });
 
@@ -217,6 +221,13 @@
     }
   }
 
+  /* Quality governor with hysteresis and a cooldown on upgrades.
+     Downgrade when the EMA drops under 40. An upgrade needs the EMA above 55 for
+     UP_HOLD seconds in a row, and at least upWait seconds since the last downgrade
+     (60s at first). If an upgrade is undone by a downgrade within 30s, the wait
+     doubles (max 300s). A failed resolution upgrade also locks that resolution
+     tier and everything above it for the rest of the session. */
+  var UP_HOLD = 10;
   function tuneQuality(real) {
     var q = state.quality;
     if (!q) return;
@@ -225,14 +236,18 @@
     var inst = real > 0.0008 && real < 0.5 ? Math.min(120, 1 / real) : (q.fpsEma || 60);
     q.fpsEma = q.fpsEma == null ? inst : q.fpsEma * 0.9 + inst * 0.1;
     q.cool = Math.max(0, (q.cool || 0) - real);
+    if (q.fpsEma > 55) q.good = (q.good || 0) + real; else q.good = 0;
     if (q.warm < 2.5 || q.cool > 0) return;
-    q.noUp = Math.max(0, (q.noUp || 0) - real);
-    /* An upgrade that gets undone within 30s means the higher tier does not fit this device:
-       back off exponentially so the screen does not flicker between tiers. */
     function down() {
-      if (q.lastUp != null && q.warm - q.lastUp < 30) q.holdBase = Math.min(300, (q.holdBase || 20) * 2);
-      q.noUp = q.holdBase || 20;
+      if (q.lastUp != null && q.warm - q.lastUp < 30) {
+        q.upWait = Math.min(300, (q.upWait || 60) * 2);
+        if (q.lastUpKind === 'res') q.resLock = Math.max(q.resLock || 0, (q.res || 0));
+        if (q.lastUpKind === 'level') q.levelLock = Math.min(q.levelLock == null ? 2 : q.levelLock, q.level);
+      }
+      q.lastUp = null;
+      q.downAt = q.warm;
       q.cool = 2.4;
+      q.good = 0;
     }
     if (q.fpsEma < 40) {
       if (q.level > 0) {
@@ -245,19 +260,28 @@
         down();
         q.fpsEma = 45;
       }
-    } else if (q.fpsEma > 55 && q.noUp <= 0) {
-      if ((q.res || 0) > 0) {
-        q.res--;
-        applyRes();
-        q.fpsEma = 50;
-      } else if (q.level < 2) {
-        q.level++;
-        applyQuality(q);
-      } else return;
-      q.lastUp = q.warm;
-      q.cool = 3.2;
-      q.noUp = q.holdBase || 20;
+      return;
     }
+    if (q.fpsEma <= 55 || q.good < UP_HOLD) return;
+    if (q.downAt != null && q.warm - q.downAt < (q.upWait || 60)) return;
+    var res = q.res || 0;
+    if (res > 0) {
+      if (res - 1 < (q.resLock || 0)) return;
+      q.res = res - 1;
+      applyRes();
+      q.fpsEma = 50;
+      q.lastUpKind = 'res';
+    } else if (q.level < 2) {
+      if (q.level + 1 > (q.levelLock == null ? 2 : q.levelLock)) return;
+      q.level++;
+      applyQuality(q);
+      q.lastUpKind = 'level';
+    } else return;
+    q.lastUp = q.warm;
+    /* each upgrade restarts the 60s wait, so tiers are climbed one step at a time */
+    q.downAt = q.warm;
+    q.cool = 3.2;
+    q.good = 0;
   }
 
   function isLandscape() {
@@ -312,7 +336,7 @@
           AI.tick(state, s);
         } catch (err) {
           state.errors.push(String(err && err.stack || err));
-          window.__RUSH.errors.push(String(err && err.message || err));
+          HOOK.errors.push(String(err && err.message || err));
           if (state.errors.length > 8) state.paused = true;
           break;
         }
@@ -453,12 +477,12 @@
         document.getElementById('help').hidden = false;
         document.getElementById('help-go').textContent = '开始游戏';
       }
-      window.__RUSH.ready = true;
+      HOOK.ready = true;
       document.body.dataset.phase = 'playing';
       requestAnimationFrame(frame);
     } catch (err) {
       label.textContent = '无法开始：' + (err && err.message ? err.message : err);
-      window.__RUSH.errors.push(String(err && err.stack || err));
+      HOOK.errors.push(String(err && err.stack || err));
     }
   }
 
