@@ -73,6 +73,14 @@
       quality: state.quality ? state.quality.level : 2,
       fxShake: state.fxShake !== false,
       time: state.time,
+      attacking: (function () {
+        var n = 0;
+        state.ents.forEach(function (e) {
+          if (e.fac === 'a' && (e.kind === 'melee' || e.kind === 'ranged') && !e.dead && e.order &&
+            (e.order.t === 'amove' || e.order.t === 'attack')) n++;
+        });
+        return n;
+      })(),
       speed: state.speed,
       gold: state.players.a.gold,
       wood: state.players.a.wood,
@@ -129,7 +137,12 @@
     snapshot: snapshot,
     screenOf: screenOf,
     clientOfTile: clientOfTile,
-    entities: entities
+    entities: entities,
+    setSpeed: function (n) { if (state) state.speed = Number(n) || 1; },
+    prof: function () { return state && state.prof ? state.prof : null; },
+    resetProf: function () {
+      if (state && state.prof) state.prof.sim = state.prof.draw = state.prof.ui = state.prof.frame = 0;
+    }
   };
 
   window.addEventListener('error', function (e) {
@@ -173,7 +186,7 @@
     var q = state.quality;
     if (!q) return;
     q.warm = (q.warm || 0) + real;
-    var inst = real > 0.0008 ? Math.min(120, 1 / real) : q.fpsEma || 60;
+    var inst = real > 0.0008 && real < 0.05 ? Math.min(120, 1 / real) : (q.fpsEma || 60);
     q.fpsEma = q.fpsEma == null ? inst : q.fpsEma * 0.9 + inst * 0.1;
     q.cool = Math.max(0, (q.cool || 0) - real);
     if (q.warm < 2.5 || q.cool > 0) return;
@@ -181,17 +194,9 @@
       q.level--;
       applyQuality(q);
       q.cool = 2.4;
-      if (q.level === 0 && !state.forceDpr && (window.devicePixelRatio || 1) > 1.05) {
-        state.forceDpr = 1;
-        resize();
-      }
     } else if (q.fpsEma > 55 && q.level < 2) {
       q.level++;
       applyQuality(q);
-      if (q.level === 2 && state.forceDpr) {
-        state.forceDpr = 0;
-        resize();
-      }
       q.cool = 3.2;
     }
   }
@@ -236,6 +241,7 @@
     if (state.shake > 0) state.shake = Math.max(0, state.shake - real);
     tuneQuality(real);
     var hold = state.rotateHold || state.paused;
+    var tSim = performance.now();
     if (!hold && state.phase === 'playing') {
       var simDt = real * (state.speed || 1);
       var guard = 0;
@@ -253,12 +259,25 @@
         simDt -= s;
       }
     }
+    var tDraw = performance.now();
     Render.draw(state);
     if (now - miniAt > 220) {
       Render.drawMinimap(state);
       miniAt = now;
     }
+    var tUi = performance.now();
     UI.sync(state, real);
+    if (state.prof) {
+      var drawDt = tUi - tDraw;
+      state.prof.sim = Math.max(state.prof.sim, tDraw - tSim);
+      state.prof.draw = Math.max(state.prof.draw, drawDt);
+      state.prof.ui = Math.max(state.prof.ui, performance.now() - tUi);
+      state.prof.frame = Math.max(state.prof.frame, performance.now() - tSim);
+      if (drawDt > 25) {
+        if (!state.prof.slow) state.prof.slow = [];
+        if (state.prof.slow.length < 12) state.prof.slow.push({ t: +state.time.toFixed(1), draw: +drawDt.toFixed(1), q: state.quality.level });
+      }
+    }
     tickFps(now);
     requestAnimationFrame(frame);
   }
@@ -351,6 +370,9 @@
       state.minimap = document.getElementById('minimap');
       state.showFps = OPTS.showFps;
       state.shadow = Render.makeShadow();
+      state.glowA = Render.makeGlow('130,220,210');
+      state.glowB = Render.makeGlow('232,126,72');
+      state.prof = { sim: 0, draw: 0, ui: 0, frame: 0 };
       Render.bakeTerrain(state);
       if (OPTS.scenario === 'economy') {
         for (var i = 0; i < 10 * 30; i++) { Sim.step(state, 1 / 30); AI.tick(state, 1 / 30); }

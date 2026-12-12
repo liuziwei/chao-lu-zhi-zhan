@@ -208,6 +208,12 @@
     return null;
   }
 
+  function pushFloater(state, f) {
+    var arr = state.floaters;
+    if (arr.length >= 10) arr.shift();
+    arr.push(f);
+  }
+
   function initPool(state, n) {
     var pool = new Array(n);
     for (var i = 0; i < n; i++) pool[i] = { alive: false };
@@ -452,16 +458,14 @@
     state.stats.hits++;
     var w = entWorld(state, tgt);
     burst(state, w.x, w.y - 18, 6, { color: fac === 'a' ? '#d7f4ff' : '#ffc56a', kind: 'spark', speed: 70, life: 0.28, grav: 20, size: 2.5 });
-    if (state.floaters.length < 48) {
-      state.floaters.push({
-        x: w.x + (Math.random() - 0.5) * 12,
-        y: w.y - 30,
-        text: String(Math.max(1, Math.round(dealt))),
-        life: 0.7,
-        max: 0.7,
-        color: '#fff6e4'
-      });
-    }
+    pushFloater(state, {
+      x: w.x + (Math.random() - 0.5) * 12,
+      y: w.y - 30,
+      text: String(Math.max(1, Math.round(dealt))),
+      life: 0.7,
+      max: 0.7,
+      color: '#fff6e4'
+    });
     if (tgt.kind === 'main') addShake(state, 0.16);
     if (tgt.hp <= 0) kill(state, tgt, fac);
   }
@@ -473,7 +477,12 @@
     var dist = Math.hypot(dx, dy);
     if (dist < 0.1) { unit.moving = false; return true; }
     var goalMoved = !unit.pathGoal || Math.hypot(unit.pathGoal.x - dest.x, unit.pathGoal.y - dest.y) > 0.8;
-    if (!unit.path || goalMoved || unit.pathT > 0.6) {
+    var urgent = !unit.path || goalMoved;
+    var refresh = !urgent && unit.pathT > 0.7;
+    var budget = urgent ? (state._pathUrgent || 0) : (state._pathBudget || 0);
+    if ((urgent || refresh) && budget > 0) {
+      if (urgent) state._pathUrgent = budget - 1;
+      else state._pathBudget = budget - 1;
       unit.path = astar(state, unit.tx, unit.ty, dest.x, dest.y);
       unit.pathGoal = { x: dest.x, y: dest.y };
       unit.pathT = 0;
@@ -607,7 +616,7 @@
         state.players[unit.fac][unit.cargoType === 'gold' ? 'gold' : 'wood'] += unit.cargoAmt;
         state.stats.gathered[unit.fac] += unit.cargoAmt;
         var w = entWorld(state, unit);
-        state.floaters.push({
+        pushFloater(state, {
           x: w.x, y: w.y - 30,
           text: '+' + unit.cargoAmt,
           life: 0.9, max: 0.9,
@@ -1318,6 +1327,8 @@
       return;
     }
     state.time += dt;
+    state._pathUrgent = 2;
+    state._pathBudget = 1;
     state.fogTimer -= dt;
     if (state.fogTimer <= 0) {
       state.fogTimer = 0.25;
@@ -1408,6 +1419,7 @@
     entAnchor: entAnchor,
     walkable: walkable,
     notify: notify,
+    log: log,
     nearestNode: nearestNode,
     updateFog: updateFog
   };

@@ -45,7 +45,9 @@ python3 -m http.server 8080
 | --- | --- |
 | `?fps=1` | 显示帧率 |
 | `?speed=8` | 模拟加速 |
-| `?autotest=victory` 或 `defeat` | 自动对局。胜利会在敌方主城旁投入一队攻城部队，打掉主城即胜 |
+| `?autotest=full` | 脚本玩家按正常指令打完整局：采集、造民居和兵营、练戟卫和弓手、向敌方主城进攻 |
+| `?autotest=idle` | 玩家只保留开局采集，电脑按正常 AI 打完 |
+| `?autotest=victory` 或 `defeat` | 旧的加速自测。`victory` 会在敌方主城旁投入攻城部队 |
 | `?scenario=economy`、`skirmish` 或 `battle` | 经济镜头、一场交战，或持续补兵的交战（用来看帧率） |
 | `?art=proc` | 不读图片，全部用程序绘制的占位图 |
 | `?scale=1` 或 `2` | 强制贴图倍率 |

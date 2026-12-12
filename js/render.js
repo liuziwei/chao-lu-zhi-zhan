@@ -16,6 +16,21 @@
     ctx.drawImage(asset.img, sx, sy, asset.frameW, asset.frameH, dx, dy, dw, dh);
   }
 
+  function makeGlow(rgb) {
+    var c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    var gctx = c.getContext('2d');
+    var grd = gctx.createRadialGradient(32, 32, 1, 32, 32, 30);
+    grd.addColorStop(0, 'rgba(' + rgb + ',0.9)');
+    grd.addColorStop(1, 'rgba(' + rgb + ',0)');
+    gctx.fillStyle = grd;
+    gctx.beginPath();
+    gctx.arc(32, 32, 30, 0, Math.PI * 2);
+    gctx.fill();
+    return c;
+  }
+
   function makeShadow() {
     var c = document.createElement('canvas');
     c.width = 128;
@@ -190,62 +205,54 @@
   }
 
   function drawCrystal(ctx, state, ent) {
+    var sprite = ent.fac === 'a' ? state.glowA : state.glowB;
+    if (!sprite) return;
     var x = ent._wx;
     var y = ent._wy - (ent.sw >= 3 ? 58 : 40);
-    var pulse = 0.62 + Math.sin((state.time || 0) * 3.1 + ent.id) * 0.22;
-    var rgb = ent.fac === 'a' ? '130,220,210' : '232,126,72';
-    var grd = ctx.createRadialGradient(x, y, 1, x, y, 30);
-    grd.addColorStop(0, 'rgba(' + rgb + ',' + (0.9 * pulse) + ')');
-    grd.addColorStop(1, 'rgba(' + rgb + ',0)');
-    ctx.fillStyle = grd;
-    ctx.beginPath();
-    ctx.arc(x, y, 30, 0, Math.PI * 2);
-    ctx.fill();
+    var pulse = 0.72 + Math.sin((state.time || 0) * 3.1 + ent.id) * 0.28;
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    ctx.drawImage(sprite, x - 30, y - 30, 60, 60);
+    ctx.restore();
   }
 
-  function drawParticle(ctx, state, p) {
-    var alpha = Math.max(0, p.life / (p.max || 0.001));
-    var asset = state.art && state.art['fx.' + p.kind];
-    if (asset && asset.source === 'file' && asset.img) {
-      var cols = asset.cols || 1;
-      var col = Math.min(cols - 1, Math.floor((1 - alpha) * cols));
-      ctx.globalAlpha = alpha;
-      blit(ctx, asset, col, 0, p.x, p.y, 1, false);
-      ctx.globalAlpha = 1;
-      return;
-    }
+  var FX_KINDS = ['spark', 'dust', 'chip', 'leaf', 'smoke', 'fire', 'trail'];
+  var FX_LISTS = {};
+  for (var fxk = 0; fxk < FX_KINDS.length; fxk++) FX_LISTS[FX_KINDS[fxk]] = [];
+
+  function drawParticles(ctx, state) {
+    var pool = state.particlePool;
+    if (!pool) return;
+    for (var r = 0; r < FX_KINDS.length; r++) FX_LISTS[FX_KINDS[r]].length = 0;
     var z = state.cam.zoom || 1;
-    var sz = Math.max(p.size, 4.5 / z);
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = p.color;
-    if (p.kind === 'smoke') {
+    for (var i = 0; i < pool.length; i++) {
+      var p = pool[i];
+      if (!p.alive) continue;
+      var asset = state.art && state.art['fx.' + p.kind];
+      if (asset && asset.source === 'file' && asset.img) {
+        var alpha = Math.max(0, p.life / (p.max || 0.001));
+        var cols = asset.cols || 1;
+        ctx.globalAlpha = alpha;
+        blit(ctx, asset, Math.min(cols - 1, Math.floor((1 - alpha) * cols)), 0, p.x, p.y, 1, false);
+        ctx.globalAlpha = 1;
+        continue;
+      }
+      var list = FX_LISTS[p.kind] || FX_LISTS.spark;
+      list.push(p);
+    }
+    for (var k = 0; k < FX_KINDS.length; k++) {
+      var group = FX_LISTS[FX_KINDS[k]];
+      if (!group.length) continue;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, sz * (1.55 - alpha * 0.35), 0, Math.PI * 2);
-      ctx.fill();
-    } else if (p.kind === 'fire') {
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, sz, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = alpha * 0.9;
-      ctx.fillStyle = 'rgba(255,220,140,0.95)';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y - 1 / z, Math.max(1.5 / z, sz * 0.45), 0, Math.PI * 2);
-      ctx.fill();
-    } else if (p.kind === 'dust') {
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, sz * 1.5, sz * 0.62, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (p.kind === 'chip' || p.kind === 'leaf') {
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot || 0);
-      ctx.fillRect(-sz, -sz * 0.35, sz * 2, sz * 0.7);
-      ctx.restore();
-    } else if (p.kind === 'trail') {
-      ctx.fillRect(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
-    } else {
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, Math.max(2 / z, sz * 0.7), 0, Math.PI * 2);
+      for (var j = 0; j < group.length; j++) {
+        var pt = group[j];
+        var sz = Math.max(pt.size, 4.5 / z);
+        var rad = pt.kind === 'smoke' ? sz * 1.3 : (pt.kind === 'dust' ? sz * 1.2 : Math.max(2 / z, sz * 0.7));
+        ctx.moveTo(pt.x + rad, pt.y);
+        ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
+      }
+      ctx.fillStyle = group[0].color;
+      ctx.globalAlpha = 0.85;
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -286,7 +293,7 @@
     var q = qualityOf(state);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = q.smooth || 'medium';
+    ctx.imageSmoothingQuality = q.level >= 2 ? 'low' : (q.smooth || 'low');
     ctx.fillStyle = '#102028';
     ctx.fillRect(0, 0, state.view.w, state.view.h);
     var shakeX = 0;
@@ -319,15 +326,16 @@
     var maxX = Math.ceil(Math.max(corners[0].gx, corners[1].gx, corners[2].gx, corners[3].gx)) + 1;
     var minY = Math.floor(Math.min(corners[0].gy, corners[1].gy, corners[2].gy, corners[3].gy)) - 1;
     var maxY = Math.ceil(Math.max(corners[0].gy, corners[1].gy, corners[2].gy, corners[3].gy)) + 1;
+    var unseen = 'rgba(8,12,20,0.72)';
+    var dimmed = 'rgba(10,14,22,0.38)';
     for (var fy = minY; fy <= maxY; fy++) {
       for (var fx = minX; fx <= maxX; fx++) {
         if (fx < 0 || fy < 0 || fx >= state.mapN || fy >= state.mapN) continue;
         var vis = state.fog[fy * state.mapN + fx];
         if (vis === 2) continue;
         var c = g.ISO.gridToWorld(fx + 0.5, fy + 0.5, state.origin);
-        diamond(ctx, c.x, c.y, 64, 32);
-        ctx.fillStyle = vis === 0 ? 'rgba(8,12,20,0.72)' : 'rgba(10,14,22,0.38)';
-        ctx.fill();
+        ctx.fillStyle = vis === 0 ? unseen : dimmed;
+        ctx.fillRect(c.x - 64, c.y - 32, 128, 64);
       }
     }
 
@@ -413,13 +421,8 @@
       var a = g.ISO.gridToWorld(p.x, p.y, state.origin);
       var b = g.ISO.gridToWorld(p.x - (p.dx || 0) * 0.12, p.y - (p.dy || 0) * 0.12, state.origin);
       if (q.glow) {
-        var glow = ctx.createRadialGradient(a.x, a.y, 0, a.x, a.y, 12);
-        glow.addColorStop(0, p.fac === 'a' ? 'rgba(210,245,255,0.85)' : 'rgba(255,190,110,0.85)');
-        glow.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(a.x, a.y, 12, 0, Math.PI * 2);
-        ctx.fill();
+        var glow = p.fac === 'a' ? state.glowA : state.glowB;
+        if (glow) ctx.drawImage(glow, a.x - 14, a.y - 14, 28, 28);
       }
       ctx.strokeStyle = p.fac === 'a' ? '#e7f7ff' : '#ffb15a';
       ctx.lineWidth = 2.5;
@@ -429,12 +432,7 @@
       ctx.stroke();
     });
 
-    var pool = state.particlePool;
-    if (pool) {
-      for (var pi = 0; pi < pool.length; pi++) {
-        if (pool[pi].alive) drawParticle(ctx, state, pool[pi]);
-      }
-    }
+    drawParticles(ctx, state);
 
     if (state.marker) {
       var mw = g.ISO.gridToWorld(state.marker.gx, state.marker.gy, state.origin);
@@ -588,6 +586,7 @@
   g.Render = {
     blit: blit,
     makeShadow: makeShadow,
+    makeGlow: makeGlow,
     bakeTerrain: bakeTerrain,
     draw: draw,
     drawMinimap: drawMinimap,
