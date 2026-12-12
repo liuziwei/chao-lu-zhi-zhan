@@ -107,18 +107,52 @@
       var w = g.ISO.gridToWorld(tx + 0.5, ty + 0.5, state.origin);
       blit(ctx, asset, 0, 0, w.x, w.y, 1, true);
     }
+    /* Decorations from terrain/decals: ground ones are baked, object ones are y-sorted. */
+    var names = Object.keys(state.art).filter(function (k) { return k.indexOf('decal.') === 0; });
+    var wet = { 'decal.reeds': 1, 'decal.lily_pads': 1 };
+    var ground = names.filter(function (k) { return state.art[k].ground && !wet[k]; });
+    var objs = names.filter(function (k) { return !state.art[k].ground && !wet[k]; });
+    var waterObj = ['decal.reeds'];
+    var waterGround = ['decal.lily_pads'];
+    state.decor = [];
+    function h2(x, y, k) { var n = (x * 73856093) ^ (y * 19349663) ^ (k * 83492791); n = (n ^ (n >>> 13)) * 1274126177; return ((n ^ (n >>> 16)) >>> 0); }
+    for (var dy = 0; dy < state.mapN; dy++) {
+      for (var dx = 0; dx < state.mapN; dx++) {
+        var t = state.tiles[dy * state.mapN + dx];
+        var r = h2(dx, dy, 7) % 100;
+        var jx = (h2(dx, dy, 3) % 60) - 30;
+        var jy = (h2(dx, dy, 5) % 30) - 15;
+        var cw = g.ISO.gridToWorld(dx + 0.5, dy + 0.5, state.origin);
+        var pickFrom = null;
+        if (t.waterBits === 15) { if (r < 6) pickFrom = waterGround; }
+        else if (t.waterBits) { if (r < 22) pickFrom = waterObj; }
+        else if (state.occ[dy * state.mapN + dx] === 0 && r < 30) pickFrom = r < 20 ? ground : objs;
+        if (!pickFrom || !pickFrom.length) continue;
+        var key = pickFrom[h2(dx, dy, 11) % pickFrom.length];
+        var dec = state.art[key];
+        if (!dec) continue;
+        if (dec.ground) blit(ctx, dec, 0, 0, cw.x + jx, cw.y + jy, 0.8, false);
+        else if (key !== 'decal.campfire' || r % 3 === 0) state.decor.push({ key: key, x: cw.x + jx * 0.6, y: cw.y + jy * 0.6, tx: dx, ty: dy, s: 0.7 });
+      }
+    }
     state.terrain = c;
   }
 
   function frameOf(state, e) {
     if (e.cls === 'unit') {
       var anim = e.anim || 'idle';
-      var asset = state.art['unit.' + e.fac + '_' + e.kind + '.' + anim] ||
-        state.art['unit.' + e.fac + '_' + e.kind + '.idle'];
+      if (e.kind === 'worker' && !e.dead && e.order && e.order.t === 'gather') {
+        if (e.cargoType && anim === 'walk') anim = 'carry_walk_' + e.cargoType;
+        else if (!e.cargoType && e.swinging) anim = 'gather_' + e.order.res;
+      }
+      var key = 'unit.' + e.fac + '_' + e.kind + '.';
+      var asset = state.art[key + anim] || state.art[key + (anim.indexOf('carry') === 0 ? 'walk' : anim.indexOf('gather') === 0 ? 'attack' : 'idle')] ||
+        state.art[key + 'idle'];
       if (!asset) return null;
       var n = asset.cols || 1;
       var fps = asset.fps || g.Sim.FPS[anim] || 6;
-      var loop = anim === 'idle' || anim === 'walk';
+      var loop = asset.loop != null ? asset.loop : (anim === 'idle' || anim === 'walk');
+      if (e.kind === 'worker' && e.swinging && !e.dead) loop = true;
       var f = Math.floor((e.animT || 0) * fps);
       if (loop) f = ((f % n) + n) % n;
       else f = Math.max(0, Math.min(n - 1, f));
@@ -130,10 +164,16 @@
       return { asset: b, col: e.constructing ? 0 : 1, row: 0, extra: 1 };
     }
     if (e.kind === 'tree' || e.kind === 'stump') {
-      var trees = state.art['prop.trees'];
-      if (!trees) return null;
-      var col = e.kind === 'stump' ? 3 : (e.variant || 0) % 3;
-      return { asset: trees, col: col, row: 0, extra: 1 };
+      var kinds = ['oak', 'pine', 'twisted', 'birch', 'maple', 'palm'];
+      var tk = kinds[(e.variant || 0) % 6];
+      if (e.kind === 'stump') {
+        var fell = state.art['tree.' + tk + '.fell'];
+        if (!fell) return null;
+        return { asset: fell, col: Math.min((fell.cols || 5) - 1, Math.floor((e.fellT || 9) * (fell.fps || 8))), row: 0, extra: 0.8 };
+      }
+      var sway = state.art['tree.' + tk + '.sway'];
+      if (!sway) return null;
+      return { asset: sway, col: Math.floor((state.time || 0) * (sway.fps || 4) + e.id * 1.7) % (sway.cols || 4), row: 0, extra: 0.8 };
     }
     if (e.kind === 'mine') {
       var mine = state.art['prop.goldmine'];
@@ -164,14 +204,22 @@
   }
 
   function drawSelection(ctx, state, e) {
-    var key = e.fac === 'a' ? 'ui.select.friendly' : e.fac === 'b' ? 'ui.select.enemy' : 'ui.select.neutral';
-    var asset = state.art[key];
-    var w = g.Sim.entWorld(state, e);
-    var extra = 1;
-    if (e.cls === 'unit') extra = state.unitScale || 1;
-    else if ((e.sw || 1) >= 3) extra = 2.2;
-    else if ((e.sw || 1) >= 2) extra = 1.5;
-    blit(ctx, asset, 0, 0, w.x, w.y, extra, false);
+    var pulse = state.art['vfx.select_pulse'];
+    var sw = e.cls === 'unit' ? (state.unitScale || 1) * 0.75 : (e.sw || 1) * 0.95;
+    var wp = g.Sim.entWorld(state, e);
+    if (e.fac === 'a' && pulse) {
+      var f = Math.floor((state.time || 0) * (pulse.fps || 10)) % (pulse.cols || 1);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      blit(ctx, pulse, f, 0, wp.x, wp.y, sw, false);
+      ctx.restore();
+      return;
+    }
+    ctx.strokeStyle = e.fac === 'b' ? 'rgba(240,96,72,0.95)' : 'rgba(242,213,106,0.95)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(wp.x, wp.y, 40 * sw, 20 * sw, 0, 0, Math.PI * 2);
+    ctx.stroke();
   }
 
   function drawShadow(ctx, state, w, rx, ry) {
@@ -258,31 +306,65 @@
     ctx.globalAlpha = 1;
   }
 
-  function drawHP(ctx, state, x, y, ratio) {
-    var s = 1.35;
-    var frame = state.art['ui.hp.frame'];
+  /* ui/hb_*: frame, lagging chip layer, then the colour fill cropped to hp. */
+  function drawHP(ctx, state, x, y, ratio, chip, big) {
+    var k = big ? 'building' : 'unit';
+    var frame = state.art['ui.hb.' + k + '.frame'];
     var color = ratio > 0.6 ? 'green' : ratio >= 0.3 ? 'yellow' : 'red';
-    var fill = state.art['ui.hp.' + color];
-    var fw = 56 * s;
-    var fh = 10 * s;
-    var dx = x - fw / 2;
-    var dy = y;
+    var size = (frame && frame.size) || (big ? [110, 12] : [56, 9]);
+    var fillR = (frame && frame.fill) || (big ? [3, 3, 104, 6] : [3, 3, 50, 3]);
+    var s = big ? 1 : 1.2;
+    var fw = size[0] * s;
+    var fh = size[1] * s;
+    var dx = Math.round(x - fw / 2);
+    var dy = Math.round(y);
     if (frame) ctx.drawImage(frame.img, dx, dy, fw, fh);
-    else {
-      ctx.fillStyle = 'rgba(20,16,12,0.85)';
-      ctx.fillRect(dx, dy, fw, fh);
+    else { ctx.fillStyle = 'rgba(20,16,12,0.85)'; ctx.fillRect(dx, dy, fw, fh); }
+    var ox = dx + fillR[0] * s;
+    var oy = dy + fillR[1] * s;
+    var rw = fillR[2] * s;
+    var rh = fillR[3] * s;
+    function part(name, r, fallback) {
+      if (r <= 0.002) return;
+      var img = state.art['ui.hb.' + k + '.' + name];
+      if (img) ctx.drawImage(img.img, 0, 0, Math.max(1, img.img.width * r), img.img.height, ox, oy, rw * r, rh);
+      else { ctx.fillStyle = fallback; ctx.fillRect(ox, oy, rw * r, rh); }
     }
-    var ox = 3 * s;
-    var oy = 3 * s;
-    var rw = 50 * s * Math.max(0, Math.min(1, ratio));
-    var rh = 4 * s;
-    if (fill && rw > 0.5) {
-      var srcW = Math.max(0.01, fill.frameW * ratio);
-      ctx.drawImage(fill.img, 0, 0, srcW, fill.frameH, dx + ox, dy + oy, rw, rh);
-    } else if (rw > 0.5) {
-      ctx.fillStyle = color === 'green' ? '#7dba6a' : color === 'yellow' ? '#e2c15a' : '#d85a4a';
-      ctx.fillRect(dx + ox, dy + oy, rw, rh);
+    if (chip > ratio) part('chip', Math.min(1, chip), '#f4e6c8');
+    part(color, Math.max(0, Math.min(1, ratio)), color === 'green' ? '#7dba6a' : color === 'yellow' ? '#e2c15a' : '#d85a4a');
+  }
+
+  function drawVfxSprite(ctx, state, name, frame, x, y, scale, alpha) {
+    var v = state.art['vfx.' + name];
+    if (!v) return false;
+    ctx.globalAlpha = alpha == null ? 1 : alpha;
+    if (v.additive) ctx.globalCompositeOperation = 'lighter';
+    blit(ctx, v, frame % (v.cols || 1), 0, x, y, scale, false);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    return true;
+  }
+
+  var SHADOW_FOR = { 2: 'vfx.shadow_building_2x2', 3: 'vfx.shadow_building_3x3' };
+  function drawShadowLayer(ctx, state, list, q) {
+    if (q.shadows === false) return;
+    ctx.globalAlpha = 0.6;
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (e.kind === 'stump' || e.cls === 'decor') continue;
+      var key;
+      var sc = 1;
+      if (e.cls === 'unit') {
+        if (e.dead) continue;
+        key = e.kind === 'melee' && e.fac === 'b' ? 'vfx.shadow_unit_large' : 'vfx.shadow_unit';
+        sc = (state.unitScale || 1) * 0.8;
+      } else if (e.kind === 'tree') { key = 'vfx.shadow_tree'; sc = 0.6; }
+      else key = SHADOW_FOR[e.sw >= 3 ? 3 : 2];
+      var sh = state.art[key];
+      if (sh) blit(ctx, sh, 0, 0, e._wx, e._wy, sc, false);
+      else ctx.drawImage(state.shadow, e._wx - 18 * sc, e._wy - 8 * sc, 36 * sc, 16 * sc);
     }
+    ctx.globalAlpha = 1;
   }
 
   function draw(state) {
@@ -291,6 +373,7 @@
     var ctx = canvas.getContext('2d', { alpha: false });
     var dpr = state.view.dpr || 1;
     var q = qualityOf(state);
+    var now = state.time || 0;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = q.level >= 2 ? 'low' : (q.smooth || 'low');
@@ -308,6 +391,7 @@
     ctx.translate(-state.cam.x * state.cam.zoom, -state.cam.y * state.cam.zoom);
     ctx.scale(state.cam.zoom, state.cam.zoom);
 
+    /* 1. terrain + baked ground decor */
     if (state.terrain) {
       var x0 = Math.max(0, state.cam.x - 8);
       var y0 = Math.max(0, state.cam.y - 8);
@@ -322,21 +406,40 @@
       screenToGrid(state, state.view.w, state.view.h),
       screenToGrid(state, 0, state.view.h)
     ];
-    var minX = Math.floor(Math.min(corners[0].gx, corners[1].gx, corners[2].gx, corners[3].gx)) - 1;
-    var maxX = Math.ceil(Math.max(corners[0].gx, corners[1].gx, corners[2].gx, corners[3].gx)) + 1;
-    var minY = Math.floor(Math.min(corners[0].gy, corners[1].gy, corners[2].gy, corners[3].gy)) - 1;
-    var maxY = Math.ceil(Math.max(corners[0].gy, corners[1].gy, corners[2].gy, corners[3].gy)) + 1;
-    var unseen = 'rgba(8,12,20,0.72)';
-    var dimmed = 'rgba(10,14,22,0.38)';
-    for (var fy = minY; fy <= maxY; fy++) {
-      for (var fx = minX; fx <= maxX; fx++) {
-        if (fx < 0 || fy < 0 || fx >= state.mapN || fy >= state.mapN) continue;
-        var vis = state.fog[fy * state.mapN + fx];
-        if (vis === 2) continue;
-        var c = g.ISO.gridToWorld(fx + 0.5, fy + 0.5, state.origin);
-        ctx.fillStyle = vis === 0 ? unseen : dimmed;
-        ctx.fillRect(c.x - 64, c.y - 32, 128, 64);
+    var minX = Math.max(0, Math.floor(Math.min(corners[0].gx, corners[1].gx, corners[2].gx, corners[3].gx)) - 1);
+    var maxX = Math.min(state.mapN - 1, Math.ceil(Math.max(corners[0].gx, corners[1].gx, corners[2].gx, corners[3].gx)) + 1);
+    var minY = Math.max(0, Math.floor(Math.min(corners[0].gy, corners[1].gy, corners[2].gy, corners[3].gy)) - 1);
+    var maxY = Math.min(state.mapN - 1, Math.ceil(Math.max(corners[0].gy, corners[1].gy, corners[2].gy, corners[3].gy)) + 1);
+
+    /* animated water (water_anim) and shore foam over the baked frame */
+    if (q.level >= 1) {
+      var water = state.art['terrain.water_anim'];
+      var wf = water ? Math.floor(now * (water.fps || 6)) % (water.cols || 8) : 0;
+      for (var ty = minY; ty <= maxY; ty++) {
+        for (var tx = minX; tx <= maxX; tx++) {
+          var tile = state.tiles[ty * state.mapN + tx];
+          if (!tile.waterBits) continue;
+          var tc = g.ISO.gridToWorld(tx + 0.5, ty + 0.5, state.origin);
+          if (tile.waterBits === 15) { if (water && wf) blit(ctx, water, wf, 0, tc.x, tc.y, 1, true); continue; }
+          var foam = state.art['terrain.foam_' + (tile.waterBits < 10 ? '0' : '') + tile.waterBits];
+          if (foam) blit(ctx, foam, Math.floor(now * (foam.fps || 8) + tx) % (foam.cols || 8), 0, tc.x, tc.y, 1, true);
+        }
       }
+    }
+
+    /* fog: one batched path per level (two fills per frame) */
+    for (var lvl = 0; lvl < 2; lvl++) {
+      ctx.beginPath();
+      var any = false;
+      for (var fy = minY; fy <= maxY; fy++) {
+        for (var fx = minX; fx <= maxX; fx++) {
+          if (state.fog[fy * state.mapN + fx] !== lvl) continue;
+          var c = g.ISO.gridToWorld(fx + 0.5, fy + 0.5, state.origin);
+          ctx.moveTo(c.x, c.y - 33); ctx.lineTo(c.x + 65, c.y); ctx.lineTo(c.x, c.y + 33); ctx.lineTo(c.x - 65, c.y); ctx.closePath();
+          any = true;
+        }
+      }
+      if (any) { ctx.fillStyle = lvl === 0 ? 'rgba(8,12,20,0.72)' : 'rgba(10,14,22,0.38)'; ctx.fill(); }
     }
 
     state.decals.forEach(function (d) {
@@ -360,23 +463,38 @@
       if (e.cls === 'unit' && visE < 2) continue;
       if (e.cls !== 'unit' && visE < 1) continue;
       var w = g.Sim.entWorld(state, e);
-      if (!onScreen(state, w.x, w.y, e.cls === 'building' ? 520 : 160)) continue;
+      if (!onScreen(state, w.x, w.y, e.cls === 'building' ? 520 : 200)) continue;
       e._wx = w.x;
       e._wy = w.y;
       e._vis = visE;
       list.push(e);
     }
+    var decor = state.decor || [];
+    for (var di = 0; di < decor.length; di++) {
+      var d = decor[di];
+      if (state.occ[d.ty * state.mapN + d.tx] > 0) continue;
+      if (state.fog[d.ty * state.mapN + d.tx] === 0) continue;
+      if (!onScreen(state, d.x, d.y, 120)) continue;
+      d._wx = d.x; d._wy = d.y; d.id = -1 - di; d.cls = 'decor';
+      list.push(d);
+    }
     list.sort(function (a, b) { return a._wy - b._wy || a.id - b.id; });
 
+    /* 3. shadows, 4. selection circles */
+    drawShadowLayer(ctx, state, list, q);
     for (var s = 0; s < list.length; s++) {
-      if (selected.has(list[s].id)) drawSelection(ctx, state, list[s]);
+      if (list[s].cls !== 'decor' && selected.has(list[s].id)) drawSelection(ctx, state, list[s]);
     }
 
+    /* 5. y-sorted objects */
+    var glint = state.art['prop.glint'];
     for (var n = 0; n < list.length; n++) {
       var ent = list[n];
+      if (ent.cls === 'decor') {
+        blit(ctx, state.art[ent.key], 0, 0, ent._wx, ent._wy, ent.s, false);
+        continue;
+      }
       var fr = frameOf(state, ent);
-      var rx = ent.cls === 'unit' ? 16 * (state.unitScale || 1) : 22 * (ent.sw || 1);
-      drawShadow(ctx, state, { x: ent._wx, y: ent._wy }, rx, rx * 0.42);
       if (!fr) continue;
       var jx = 0;
       var jy = 0;
@@ -385,25 +503,30 @@
         jy = Math.cos(ent.wiggle * 48) * 1.1;
       }
       ctx.save();
-      if (ent.cls === 'unit' && ent.dead) ctx.globalAlpha = Math.max(0, 1 - (ent.dieT || 0) / 1.05);
-      else if (ent._vis === 1 && ent.fac !== 'a') ctx.globalAlpha = 0.72;
+      if (ent.cls === 'unit' && ent.dead) {
+        var left = (ent.deathDur || 0.7) + 3.2 - (ent.dieT || 0);
+        ctx.globalAlpha = Math.max(0, Math.min(1, left / 0.8));
+      } else if (ent._vis === 1 && ent.fac !== 'a') ctx.globalAlpha = 0.72;
       else if (ent.constructing) ctx.globalAlpha = 0.92;
       if (q.glow && ent.kind === 'main' && ent.cls === 'building') drawCrystal(ctx, state, ent);
       blit(ctx, fr.asset, fr.col, fr.row, ent._wx + jx, ent._wy + jy, fr.extra, false);
-      if (ent.flash > 0) {
-        ctx.globalAlpha = Math.min(0.85, ent.flash / 0.16);
+      if (ent.kind === 'mine' && !ent.depleted && glint && q.level >= 1) {
+        ctx.globalCompositeOperation = 'lighter';
+        blit(ctx, glint, Math.floor(now * (glint.fps || 8)) % (glint.cols || 8), 0, ent._wx, ent._wy, 1, false);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      if (ent.flash > 0 && ent.cls === 'unit') {
+        /* hit flash: re-draw the frame additively for a short white-hot pop */
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(0.7, ent.flash / 0.16 * 0.7);
+        blit(ctx, fr.asset, fr.col, fr.row, ent._wx + jx, ent._wy + jy, fr.extra, false);
+        ctx.globalCompositeOperation = 'source-over';
+      } else if (ent.flash > 0) {
+        ctx.globalAlpha = Math.min(0.5, ent.flash / 0.16 * 0.5);
         ctx.fillStyle = '#fff8ee';
         ctx.beginPath();
-        ctx.ellipse(ent._wx + jx, ent._wy + jy - 18, rx * 0.55, rx * 0.72, 0, 0, Math.PI * 2);
+        ctx.ellipse(ent._wx + jx, ent._wy + jy - 40, 60, 46, 0, 0, Math.PI * 2);
         ctx.fill();
-      }
-      if (ent.cargoType) {
-        ctx.fillStyle = ent.cargoType === 'gold' ? '#f2d56a' : '#8a5a32';
-        ctx.beginPath();
-        if (ent.cargoType === 'gold') ctx.arc(ent._wx - 10, ent._wy - 28, 5, 0, Math.PI * 2);
-        else ctx.fillRect(ent._wx - 14, ent._wy - 32, 10, 6);
-        if (ent.cargoType === 'gold') ctx.fill();
-        else ctx.fill();
       }
       ctx.restore();
     }
@@ -417,9 +540,11 @@
       ctx.restore();
     }
 
+    /* 6. VFX: projectiles, building fire/smoke, sprite effects, procedural particles */
     state.projectiles.forEach(function (p) {
       var a = g.ISO.gridToWorld(p.x, p.y, state.origin);
       var b = g.ISO.gridToWorld(p.x - (p.dx || 0) * 0.12, p.y - (p.dy || 0) * 0.12, state.origin);
+      a.y -= 30; b.y -= 30;
       if (q.glow) {
         var glow = p.fac === 'a' ? state.glowA : state.glowB;
         if (glow) ctx.drawImage(glow, a.x - 14, a.y - 14, 28, 28);
@@ -430,7 +555,48 @@
       ctx.moveTo(b.x, b.y);
       ctx.lineTo(a.x, a.y);
       ctx.stroke();
+      if (p.how === 'firepot') {
+        ctx.fillStyle = '#ffcf6a';
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     });
+
+    if (q.level >= 1) {
+      for (var bi = 0; bi < list.length; bi++) {
+        var bd = list[bi];
+        if (bd.cls !== 'building' || bd.dead || bd.constructing || !bd.maxHp) continue;
+        var ratio = bd.hp / bd.maxHp;
+        if (ratio > 0.6) continue;
+        var fireName = ratio < 0.2 ? 'fire_large' : ratio < 0.4 ? 'fire_medium' : 'fire_small';
+        var fireArt = state.art['vfx.' + fireName];
+        var smoke = state.art['vfx.smoke_loop'];
+        var ff = Math.floor(now * 12 + bd.id);
+        var ox = (bd.id % 3 - 1) * 26 * bd.sw;
+        if (smoke) drawVfxSprite(ctx, state, 'smoke_loop', Math.floor(now * (smoke.fps || 8) + bd.id), bd._wx + ox, bd._wy - 60 * bd.sw / 2, 0.9, 0.8);
+        if (fireArt && ratio <= 0.5) drawVfxSprite(ctx, state, fireName, ff, bd._wx + ox, bd._wy - 22 * bd.sw / 2, 0.9, 1);
+      }
+    }
+
+    var vfx = state.vfx || [];
+    for (var vi = 0; vi < vfx.length; vi++) {
+      var fxs = vfx[vi];
+      var spec = state.art['vfx.' + fxs.n];
+      if (!spec) continue;
+      drawVfxSprite(ctx, state, fxs.n, Math.floor(fxs.t * (spec.fps || 10)), fxs.x, fxs.y, fxs.s, 1);
+    }
+
+    if (q.level >= 1) {
+      selected.forEach(function (id) {
+        var se = state.byId.get(id);
+        if (!se || se.cls !== 'building' || se.fac !== 'a' || !se.rally) return;
+        var rf = state.art['vfx.rally_flag'];
+        if (!rf) return;
+        var rw = g.ISO.gridToWorld(se.rally.x, se.rally.y, state.origin);
+        drawVfxSprite(ctx, state, 'rally_flag', Math.floor(now * (rf.fps || 10)), rw.x, rw.y, 0.8, 1);
+      });
+    }
 
     drawParticles(ctx, state);
 
@@ -453,30 +619,53 @@
 
     ctx.restore();
 
-    if (q.vignette) {
-      var vig = vignetteLayer(state);
-      if (vig) ctx.drawImage(vig, 0, 0, state.view.w, state.view.h);
-      var day = ((state.time || 0) % 160) / 160;
-      var warm = Math.sin(day * Math.PI);
-      ctx.fillStyle = warm > 0.45 ? 'rgba(255, 206, 140, 0.045)' : 'rgba(70, 120, 150, 0.06)';
-      ctx.fillRect(0, 0, state.view.w, state.view.h);
-    }
-
-    /* Screen-space bars */
+    /* 7. health bars (screen space) */
     for (var h = 0; h < list.length; h++) {
       var ent2 = list[h];
+      if (ent2.cls === 'decor') continue;
       var show = selected.has(ent2.id) || (ent2.hp != null && ent2.maxHp && ent2.hp < ent2.maxHp - 0.5) ||
         (ent2.cls === 'unit' && ent2.kind !== 'worker');
       if (ent2.dead || ent2.kind === 'tree' || ent2.kind === 'mine' || ent2.kind === 'stump') {
         if (!(selected.has(ent2.id) && ent2.kind === 'mine')) continue;
       }
       if (!show && !ent2.constructing) continue;
-      var sc = worldToScreen(state, ent2._wx, ent2._wy);
-      var fr2 = frameOf(state, ent2);
-      var lift = 36;
-      if (fr2) lift = fr2.asset.ay * fr2.extra * state.cam.zoom + 8;
-      if (ent2.constructing) drawHP(ctx, state, sc.x, sc.y - lift, Math.max(0.02, ent2.progress || 0));
-      else if (ent2.hp != null && ent2.maxHp) drawHP(ctx, state, sc.x, sc.y - lift, Math.max(0, ent2.hp / ent2.maxHp));
+      var sc = worldToScreen(state, ent2._wx + shakeX / state.cam.zoom, ent2._wy + shakeY / state.cam.zoom);
+      var lift = ent2.cls === 'unit' ? 84 * (state.unitScale || 1) : (ent2.sw >= 3 ? 300 : 170);
+      if (ent2.cls === 'resource') lift = 120;
+      var y = sc.y - lift * state.cam.zoom - 6;
+      var big = ent2.cls !== 'unit';
+      if (ent2.constructing) drawHP(ctx, state, sc.x, y, Math.max(0.02, ent2.progress || 0), 0, big);
+      else if (ent2.hp != null && ent2.maxHp) drawHP(ctx, state, sc.x, y, Math.max(0, ent2.hp / ent2.maxHp), (ent2.hpChip || ent2.hp) / ent2.maxHp, big);
+    }
+
+    /* 8. ambient: cloud shadows, warm light, vignette */
+    var cloud = state.art['ambient.cloud'];
+    if (cloud && q.level >= 2) {
+      var cw = cloud.img.width * state.cam.zoom * 1.6;
+      var chh = cloud.img.height * state.cam.zoom * 1.6;
+      var offX = -(((state.cam.x * state.cam.zoom) + now * 6 * state.cam.zoom) % cw + cw) % cw;
+      var offY = -(((state.cam.y * state.cam.zoom) + now * 2.5 * state.cam.zoom) % chh + chh) % chh;
+      ctx.globalAlpha = 0.55;
+      for (var cy = offY; cy < state.view.h; cy += chh) {
+        for (var cx = offX; cx < state.view.w; cx += cw) ctx.drawImage(cloud.img, cx, cy, cw, chh);
+      }
+      ctx.globalAlpha = 1;
+    }
+    var sun = state.art['ambient.sunlight'];
+    if (sun && q.level >= 2) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.35;
+      ctx.drawImage(sun.img, 0, 0, state.view.w, state.view.h);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    if (q.vignette) {
+      var vimg = state.art['ambient.vignette'];
+      if (vimg) ctx.drawImage(vimg.img, 0, 0, state.view.w, state.view.h);
+      else {
+        var vig = vignetteLayer(state);
+        if (vig) ctx.drawImage(vig, 0, 0, state.view.w, state.view.h);
+      }
     }
 
     if (state.box) {
@@ -485,15 +674,6 @@
       ctx.strokeRect(state.box.x0, state.box.y0, state.box.x1 - state.box.x0, state.box.y1 - state.box.y0);
       ctx.fillStyle = 'rgba(242,213,106,0.12)';
       ctx.fillRect(state.box.x0, state.box.y0, state.box.x1 - state.box.x0, state.box.y1 - state.box.y0);
-    }
-
-    if (state.showFps) {
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fillRect(8, 52, 108, 22);
-      ctx.fillStyle = '#f6edd4';
-      ctx.font = '12px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText((state.fps || 0).toFixed(0) + ' FPS Q' + (q.level == null ? 2 : q.level), 14, 67);
     }
   }
 
@@ -507,8 +687,9 @@
       if (seenLevel(state, e) < 2) continue;
       var w = g.Sim.entWorld(state, e);
       var sc = worldToScreen(state, w.x, w.y);
-      var dx = (sc.x - sx) / (22 * (state.unitScale || 1));
-      var dy = (sc.y - sy) / 16;
+      var dx = (sc.x - sx) / 30;
+      var cy0 = sc.y - 20 * state.cam.zoom;
+      var dy = (cy0 - sy) / 30;
       var d = Math.hypot(dx, dy);
       if (d < bestD) { bestD = d; bestU = e; }
     }
@@ -539,7 +720,7 @@
     if (!c || !state.terrain) return;
     if (c.width !== 180) { c.width = 180; c.height = 180; }
     var ctx = c.getContext('2d');
-    var win = { x: 12, y: 12, w: 156, h: 156 };
+    var win = { x: 0, y: 0, w: 180, h: 180 };
     ctx.clearRect(0, 0, 180, 180);
     ctx.save();
     ctx.beginPath();
@@ -579,8 +760,6 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(vx, vy, vw, vh);
     ctx.restore();
-    var frame = state.art['ui.minimap'];
-    if (frame) ctx.drawImage(frame.img, 0, 0, 180, 180);
   }
 
   g.Render = {

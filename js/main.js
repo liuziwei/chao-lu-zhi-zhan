@@ -15,6 +15,10 @@
   };
 
   var state = null;
+  /* Default landscape zoom: v2 units (~80 px tall @1x) read at ~48 pt and the v1
+     3x3 main hall stays under ~60% of a 390 pt screen. */
+  var DEFAULT_ZOOM = 0.6;
+  var manifestRef = null;
   var fpsFrames = 0;
   var fpsLast = 0;
   var fpsSamples = [];
@@ -24,11 +28,13 @@
   function entityScale() {
     if (OPTS.forceProc || q.get('scale') === '1') return 1;
     if (q.get('scale') === '2') return 2;
-    var dpr = window.devicePixelRatio || 1;
+    /* Effective world density = backing-store DPR (capped like resize()) x default zoom.
+       Phones land below 1.15, so they get the @1x sheets; tablets/desktops get @2x. */
+    var raw = window.devicePixelRatio || 1;
+    var cap = Math.min(window.innerWidth, window.innerHeight) < 520 ? 1.5 : 2;
     var mem = navigator.deviceMemory || 8;
-    var small = Math.min(window.innerWidth, window.innerHeight) < 340;
-    if (mem <= 2 || small || dpr < 1.5) return 1;
-    return 2;
+    if (mem <= 2) return 1;
+    return Math.min(raw, cap) * DEFAULT_ZOOM > 1.15 ? 2 : 1;
   }
 
   function resize() {
@@ -46,8 +52,9 @@
     state.view.w = r.width;
     state.view.h = r.height;
     state.view.dpr = dpr;
-    state.unitScale = Math.min(r.width, r.height) < 720 ? 1.48 : 1.18;
-    if (!state.cam.userZoom) state.cam.zoom = r.height >= r.width ? 0.72 : 0.56;
+    state.unitScale = 1;
+    if (!state.cam.userZoom) state.cam.zoom = r.height >= r.width ? 0.72 : DEFAULT_ZOOM * Math.max(0.85, Math.min(1.15, r.height / 390));
+    if (manifestRef && r.width > r.height) UI.layout(manifestRef.ui.hud_layout_landscape, r.width, r.height, Math.min(window.devicePixelRatio || 1, 3));
     Input.clampCam(state);
   }
 
@@ -100,6 +107,9 @@
       log: state.log.slice(-12),
       assetMode: state.artMode,
       fallbacks: state.artFallbacks.length,
+      artReport: state.artReport ? { v2: state.artReport.v2.length, fallback: state.artReport.fallback.slice() } : null,
+      lateArt: !!state.lateArt,
+      vfxLive: state.vfx ? state.vfx.length : 0,
       unitScale: state.unitScale,
       dpr: state.view.dpr
     };
@@ -139,6 +149,11 @@
     clientOfTile: clientOfTile,
     entities: entities,
     setSpeed: function (n) { if (state) state.speed = Number(n) || 1; },
+    focus: function (gx, gy, zoom) {
+      if (!state) return;
+      if (zoom) { state.cam.zoom = zoom; state.cam.userZoom = true; }
+      Input.focusOn(state, gx, gy);
+    },
     prof: function () { return state && state.prof ? state.prof : null; },
     resetProf: function () {
       if (state && state.prof) state.prof.sim = state.prof.draw = state.prof.ui = state.prof.frame = 0;
@@ -186,7 +201,8 @@
     var q = state.quality;
     if (!q) return;
     q.warm = (q.warm || 0) + real;
-    var inst = real > 0.0008 && real < 0.05 ? Math.min(120, 1 / real) : (q.fpsEma || 60);
+    /* real is the uncapped frame delta: slow phones must be able to pull the level down */
+    var inst = real > 0.0008 && real < 0.5 ? Math.min(120, 1 / real) : (q.fpsEma || 60);
     q.fpsEma = q.fpsEma == null ? inst : q.fpsEma * 0.9 + inst * 0.1;
     q.cool = Math.max(0, (q.cool || 0) - real);
     if (q.warm < 2.5 || q.cool > 0) return;
@@ -236,10 +252,11 @@
 
   function frame(now) {
     if (!loopLast) loopLast = now;
-    var real = Math.min(0.05, (now - loopLast) / 1000);
+    var rawDt = (now - loopLast) / 1000;
+    var real = Math.min(0.05, rawDt);
     loopLast = now;
     if (state.shake > 0) state.shake = Math.max(0, state.shake - real);
-    tuneQuality(real);
+    tuneQuality(rawDt);
     var hold = state.rotateHold || state.paused;
     var tSim = performance.now();
     if (!hold && state.phase === 'playing') {
@@ -326,7 +343,7 @@
     var img = document.getElementById('load-art');
     if (!img || OPTS.forceProc) return;
     var portrait = window.innerHeight >= window.innerWidth;
-    img.src = portrait ? 'assets/keyart/keyart_1080x1920.png' : 'assets/keyart/keyart_1920x1080.png';
+    if (!img.getAttribute('src')) img.src = 'assets/keyart/keyart_1920x1080.webp';
   }
 
   async function boot() {
@@ -348,6 +365,7 @@
     try {
       var res = await fetch('assets/manifest.json');
       var manifest = await res.json();
+      manifestRef = manifest;
       label.textContent = '正在铺开海岸…';
       var pack = await Assets.load(manifest, {
         forceProc: OPTS.forceProc,
@@ -366,6 +384,8 @@
         artMode: pack.mode,
         artFallbacks: pack.fallbacks
       });
+      state.artReport = pack.report;
+      pack.late.then(function () { if (state) state.lateArt = true; });
       state.canvas = document.getElementById('game');
       state.minimap = document.getElementById('minimap');
       state.showFps = OPTS.showFps;

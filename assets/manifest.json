@@ -1,4 +1,6 @@
 {
+ "version": 2,
+ "format": "webp",
  "project": "潮炉之战 Tide & Forge — original RTS art",
  "license": "Original, owned in-house. No third-party IP.",
  "coordinate_system": {
@@ -13,13 +15,14 @@
   ],
   "grid_to_screen@1x": "sx=(gx-gy)*64, sy=(gx+gy)*32  (tile top vertex)",
   "light": "upper-left",
-  "scales": "@2x files are the master; @1x = exact half-size"
+  "scales": "@2x files are the master; @1x = exact half-size",
+  "screen": "landscape phone, HUD designed for 844x390 logical"
  },
  "terrain": {
   "tiles": {
    "grass_0": {
-    "file@2x": "terrain/grass_0@2x.png",
-    "file@1x": "terrain/grass_0@1x.png",
+    "file@2x": "terrain/grass_0@2x.webp",
+    "file@1x": "terrain/grass_0@1x.webp",
     "size@2x": [
      256,
      128
@@ -28,40 +31,11 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "base"
-   },
-   "dirt_0": {
-    "file@2x": "terrain/dirt_0@2x.png",
-    "file@1x": "terrain/dirt_0@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "base"
-   },
-   "water_0": {
-    "file@2x": "terrain/water_0@2x.png",
-    "file@1x": "terrain/water_0@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "base"
+    "group": "base_variant"
    },
    "grass_1": {
-    "file@2x": "terrain/grass_1@2x.png",
-    "file@1x": "terrain/grass_1@1x.png",
+    "file@2x": "terrain/grass_1@2x.webp",
+    "file@1x": "terrain/grass_1@1x.webp",
     "size@2x": [
      256,
      128
@@ -70,12 +44,11 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
     "group": "base_variant"
    },
    "grass_2": {
-    "file@2x": "terrain/grass_2@2x.png",
-    "file@1x": "terrain/grass_2@1x.png",
+    "file@2x": "terrain/grass_2@2x.webp",
+    "file@1x": "terrain/grass_2@1x.webp",
     "size@2x": [
      256,
      128
@@ -84,12 +57,89 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "base_variant"
+   },
+   "grass_3": {
+    "file@2x": "terrain/grass_3@2x.webp",
+    "file@1x": "terrain/grass_3@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "base_variant"
+   },
+   "grass_4": {
+    "file@2x": "terrain/grass_4@2x.webp",
+    "file@1x": "terrain/grass_4@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "base_variant"
+   },
+   "grass_5": {
+    "file@2x": "terrain/grass_5@2x.webp",
+    "file@1x": "terrain/grass_5@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "base_variant"
+   },
+   "grass_6": {
+    "file@2x": "terrain/grass_6@2x.webp",
+    "file@1x": "terrain/grass_6@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "base_variant"
+   },
+   "grass_7": {
+    "file@2x": "terrain/grass_7@2x.webp",
+    "file@1x": "terrain/grass_7@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "base_variant"
+   },
+   "dirt_0": {
+    "file@2x": "terrain/dirt_0@2x.webp",
+    "file@1x": "terrain/dirt_0@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
     "group": "base_variant"
    },
    "dirt_1": {
-    "file@2x": "terrain/dirt_1@2x.png",
-    "file@1x": "terrain/dirt_1@1x.png",
+    "file@2x": "terrain/dirt_1@2x.webp",
+    "file@1x": "terrain/dirt_1@1x.webp",
     "size@2x": [
      256,
      128
@@ -98,12 +148,11 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
     "group": "base_variant"
    },
    "dirt_2": {
-    "file@2x": "terrain/dirt_2@2x.png",
-    "file@1x": "terrain/dirt_2@1x.png",
+    "file@2x": "terrain/dirt_2@2x.webp",
+    "file@1x": "terrain/dirt_2@1x.webp",
     "size@2x": [
      256,
      128
@@ -112,12 +161,76 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "base_variant"
+   },
+   "dirt_3": {
+    "file@2x": "terrain/dirt_3@2x.webp",
+    "file@1x": "terrain/dirt_3@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "base_variant"
+   },
+   "dirt_4": {
+    "file@2x": "terrain/dirt_4@2x.webp",
+    "file@1x": "terrain/dirt_4@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "base_variant"
+   },
+   "dirt_5": {
+    "file@2x": "terrain/dirt_5@2x.webp",
+    "file@1x": "terrain/dirt_5@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "base_variant"
+   },
+   "dirt_6": {
+    "file@2x": "terrain/dirt_6@2x.webp",
+    "file@1x": "terrain/dirt_6@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "base_variant"
+   },
+   "dirt_7": {
+    "file@2x": "terrain/dirt_7@2x.webp",
+    "file@1x": "terrain/dirt_7@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
     "group": "base_variant"
    },
    "shore_01": {
-    "file@2x": "terrain/shore_01@2x.png",
-    "file@1x": "terrain/shore_01@1x.png",
+    "file@2x": "terrain/shore_01@2x.webp",
+    "file@1x": "terrain/shore_01@1x.webp",
     "size@2x": [
      256,
      128
@@ -126,194 +239,11 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
-   },
-   "shore_02": {
-    "file@2x": "terrain/shore_02@2x.png",
-    "file@1x": "terrain/shore_02@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
-   },
-   "shore_03": {
-    "file@2x": "terrain/shore_03@2x.png",
-    "file@1x": "terrain/shore_03@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
-   },
-   "shore_04": {
-    "file@2x": "terrain/shore_04@2x.png",
-    "file@1x": "terrain/shore_04@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
-   },
-   "shore_05": {
-    "file@2x": "terrain/shore_05@2x.png",
-    "file@1x": "terrain/shore_05@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
-   },
-   "shore_06": {
-    "file@2x": "terrain/shore_06@2x.png",
-    "file@1x": "terrain/shore_06@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
-   },
-   "shore_07": {
-    "file@2x": "terrain/shore_07@2x.png",
-    "file@1x": "terrain/shore_07@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
-   },
-   "shore_08": {
-    "file@2x": "terrain/shore_08@2x.png",
-    "file@1x": "terrain/shore_08@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
-   },
-   "shore_09": {
-    "file@2x": "terrain/shore_09@2x.png",
-    "file@1x": "terrain/shore_09@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
-   },
-   "shore_10": {
-    "file@2x": "terrain/shore_10@2x.png",
-    "file@1x": "terrain/shore_10@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
-   },
-   "shore_11": {
-    "file@2x": "terrain/shore_11@2x.png",
-    "file@1x": "terrain/shore_11@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
-   },
-   "shore_12": {
-    "file@2x": "terrain/shore_12@2x.png",
-    "file@1x": "terrain/shore_12@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
-   },
-   "shore_13": {
-    "file@2x": "terrain/shore_13@2x.png",
-    "file@1x": "terrain/shore_13@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
-   },
-   "shore_14": {
-    "file@2x": "terrain/shore_14@2x.png",
-    "file@1x": "terrain/shore_14@1x.png",
-    "size@2x": [
-     256,
-     128
-    ],
-    "size@1x": [
-     128,
-     64
-    ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_shore"
    },
    "grass_dirt_01": {
-    "file@2x": "terrain/grass_dirt_01@2x.png",
-    "file@1x": "terrain/grass_dirt_01@1x.png",
+    "file@2x": "terrain/grass_dirt_01@2x.webp",
+    "file@1x": "terrain/grass_dirt_01@1x.webp",
     "size@2x": [
      256,
      128
@@ -322,12 +252,24 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
+   },
+   "shore_02": {
+    "file@2x": "terrain/shore_02@2x.webp",
+    "file@1x": "terrain/shore_02@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "transition_shore"
    },
    "grass_dirt_02": {
-    "file@2x": "terrain/grass_dirt_02@2x.png",
-    "file@1x": "terrain/grass_dirt_02@1x.png",
+    "file@2x": "terrain/grass_dirt_02@2x.webp",
+    "file@1x": "terrain/grass_dirt_02@1x.webp",
     "size@2x": [
      256,
      128
@@ -336,12 +278,24 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
+   },
+   "shore_03": {
+    "file@2x": "terrain/shore_03@2x.webp",
+    "file@1x": "terrain/shore_03@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "transition_shore"
    },
    "grass_dirt_03": {
-    "file@2x": "terrain/grass_dirt_03@2x.png",
-    "file@1x": "terrain/grass_dirt_03@1x.png",
+    "file@2x": "terrain/grass_dirt_03@2x.webp",
+    "file@1x": "terrain/grass_dirt_03@1x.webp",
     "size@2x": [
      256,
      128
@@ -350,12 +304,24 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
+   },
+   "shore_04": {
+    "file@2x": "terrain/shore_04@2x.webp",
+    "file@1x": "terrain/shore_04@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "transition_shore"
    },
    "grass_dirt_04": {
-    "file@2x": "terrain/grass_dirt_04@2x.png",
-    "file@1x": "terrain/grass_dirt_04@1x.png",
+    "file@2x": "terrain/grass_dirt_04@2x.webp",
+    "file@1x": "terrain/grass_dirt_04@1x.webp",
     "size@2x": [
      256,
      128
@@ -364,12 +330,24 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
+   },
+   "shore_05": {
+    "file@2x": "terrain/shore_05@2x.webp",
+    "file@1x": "terrain/shore_05@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "transition_shore"
    },
    "grass_dirt_05": {
-    "file@2x": "terrain/grass_dirt_05@2x.png",
-    "file@1x": "terrain/grass_dirt_05@1x.png",
+    "file@2x": "terrain/grass_dirt_05@2x.webp",
+    "file@1x": "terrain/grass_dirt_05@1x.webp",
     "size@2x": [
      256,
      128
@@ -378,12 +356,24 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
+   },
+   "shore_06": {
+    "file@2x": "terrain/shore_06@2x.webp",
+    "file@1x": "terrain/shore_06@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "transition_shore"
    },
    "grass_dirt_06": {
-    "file@2x": "terrain/grass_dirt_06@2x.png",
-    "file@1x": "terrain/grass_dirt_06@1x.png",
+    "file@2x": "terrain/grass_dirt_06@2x.webp",
+    "file@1x": "terrain/grass_dirt_06@1x.webp",
     "size@2x": [
      256,
      128
@@ -392,12 +382,24 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
+   },
+   "shore_07": {
+    "file@2x": "terrain/shore_07@2x.webp",
+    "file@1x": "terrain/shore_07@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "transition_shore"
    },
    "grass_dirt_07": {
-    "file@2x": "terrain/grass_dirt_07@2x.png",
-    "file@1x": "terrain/grass_dirt_07@1x.png",
+    "file@2x": "terrain/grass_dirt_07@2x.webp",
+    "file@1x": "terrain/grass_dirt_07@1x.webp",
     "size@2x": [
      256,
      128
@@ -406,12 +408,24 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
+   },
+   "shore_08": {
+    "file@2x": "terrain/shore_08@2x.webp",
+    "file@1x": "terrain/shore_08@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "transition_shore"
    },
    "grass_dirt_08": {
-    "file@2x": "terrain/grass_dirt_08@2x.png",
-    "file@1x": "terrain/grass_dirt_08@1x.png",
+    "file@2x": "terrain/grass_dirt_08@2x.webp",
+    "file@1x": "terrain/grass_dirt_08@1x.webp",
     "size@2x": [
      256,
      128
@@ -420,12 +434,24 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
+   },
+   "shore_09": {
+    "file@2x": "terrain/shore_09@2x.webp",
+    "file@1x": "terrain/shore_09@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "transition_shore"
    },
    "grass_dirt_09": {
-    "file@2x": "terrain/grass_dirt_09@2x.png",
-    "file@1x": "terrain/grass_dirt_09@1x.png",
+    "file@2x": "terrain/grass_dirt_09@2x.webp",
+    "file@1x": "terrain/grass_dirt_09@1x.webp",
     "size@2x": [
      256,
      128
@@ -434,12 +460,24 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
+   },
+   "shore_10": {
+    "file@2x": "terrain/shore_10@2x.webp",
+    "file@1x": "terrain/shore_10@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "transition_shore"
    },
    "grass_dirt_10": {
-    "file@2x": "terrain/grass_dirt_10@2x.png",
-    "file@1x": "terrain/grass_dirt_10@1x.png",
+    "file@2x": "terrain/grass_dirt_10@2x.webp",
+    "file@1x": "terrain/grass_dirt_10@1x.webp",
     "size@2x": [
      256,
      128
@@ -448,12 +486,24 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
+   },
+   "shore_11": {
+    "file@2x": "terrain/shore_11@2x.webp",
+    "file@1x": "terrain/shore_11@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "transition_shore"
    },
    "grass_dirt_11": {
-    "file@2x": "terrain/grass_dirt_11@2x.png",
-    "file@1x": "terrain/grass_dirt_11@1x.png",
+    "file@2x": "terrain/grass_dirt_11@2x.webp",
+    "file@1x": "terrain/grass_dirt_11@1x.webp",
     "size@2x": [
      256,
      128
@@ -462,12 +512,24 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
+   },
+   "shore_12": {
+    "file@2x": "terrain/shore_12@2x.webp",
+    "file@1x": "terrain/shore_12@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "transition_shore"
    },
    "grass_dirt_12": {
-    "file@2x": "terrain/grass_dirt_12@2x.png",
-    "file@1x": "terrain/grass_dirt_12@1x.png",
+    "file@2x": "terrain/grass_dirt_12@2x.webp",
+    "file@1x": "terrain/grass_dirt_12@1x.webp",
     "size@2x": [
      256,
      128
@@ -476,12 +538,24 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
+   },
+   "shore_13": {
+    "file@2x": "terrain/shore_13@2x.webp",
+    "file@1x": "terrain/shore_13@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "transition_shore"
    },
    "grass_dirt_13": {
-    "file@2x": "terrain/grass_dirt_13@2x.png",
-    "file@1x": "terrain/grass_dirt_13@1x.png",
+    "file@2x": "terrain/grass_dirt_13@2x.webp",
+    "file@1x": "terrain/grass_dirt_13@1x.webp",
     "size@2x": [
      256,
      128
@@ -490,12 +564,24 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
+   },
+   "shore_14": {
+    "file@2x": "terrain/shore_14@2x.webp",
+    "file@1x": "terrain/shore_14@1x.webp",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "group": "transition_shore"
    },
    "grass_dirt_14": {
-    "file@2x": "terrain/grass_dirt_14@2x.png",
-    "file@1x": "terrain/grass_dirt_14@1x.png",
+    "file@2x": "terrain/grass_dirt_14@2x.webp",
+    "file@1x": "terrain/grass_dirt_14@1x.webp",
     "size@2x": [
      256,
      128
@@ -504,55 +590,557 @@
      128,
      64
     ],
-    "anchor": "tile center (128,64)@2x / (64,32)@1x",
-    "group": "transition"
+    "group": "transition_dirt"
    }
   },
-  "transition_rule": "marching squares on tile corners. Index = N*8+E*4+S*2+W*1, bit=1 means the corner is the OTHER terrain (water for shore_XX, dirt for grass_dirt_XX). 0 -> grass_0, 15 -> water_0 / dirt_0. Corners: N=top vertex, E=right, S=bottom, W=left. Covers straight edges (3,6,9,12), outer corners (1,2,4,8), inner corners (7,11,13,14), diagonals (5,10)."
- },
- "props": {
-  "trees": {
-   "sheet@2x": "terrain/trees_sheet@2x.png",
-   "sheet@1x": "terrain/trees_sheet@1x.png",
+  "water_anim": {
+   "file@2x": "terrain/water_anim@2x.webp",
+   "file@1x": "terrain/water_anim@1x.webp",
    "frame_size@2x": [
     256,
-    320
+    128
+   ],
+   "frames": 8,
+   "cols": 8,
+   "fps": 6,
+   "loop": true,
+   "note": "replaces water_0; all frames seamless"
+  },
+  "shore_foam": {
+   "frames": 8,
+   "fps": 8,
+   "frame_size@2x": [
+    256,
+    128
    ],
    "frame_size@1x": [
     128,
-    160
+    64
    ],
-   "cols": 4,
-   "rows": 1,
-   "frame_order": [
-    "tree_broadleaf",
-    "tree_pine",
-    "tree_twisted",
-    "tree_stump"
-   ],
-   "anchor@2x": [
-    128,
-    294
-   ],
-   "anchor@1x": [
-    64,
-    147
-   ],
-   "anchor_meaning": "center of the footprint on the ground (trunk base for trees)",
-   "footprint_tiles": [
-    1,
-    1
-   ],
-   "singles": {
-    "tree_broadleaf": "terrain/tree_broadleaf@2x.png",
-    "tree_pine": "terrain/tree_pine@2x.png",
-    "tree_twisted": "terrain/tree_twisted@2x.png",
-    "tree_stump": "terrain/tree_stump@2x.png"
+   "files": {
+    "01": {
+     "file@2x": "terrain/shore_foam_01@2x.webp",
+     "file@1x": "terrain/shore_foam_01@1x.webp"
+    },
+    "02": {
+     "file@2x": "terrain/shore_foam_02@2x.webp",
+     "file@1x": "terrain/shore_foam_02@1x.webp"
+    },
+    "03": {
+     "file@2x": "terrain/shore_foam_03@2x.webp",
+     "file@1x": "terrain/shore_foam_03@1x.webp"
+    },
+    "04": {
+     "file@2x": "terrain/shore_foam_04@2x.webp",
+     "file@1x": "terrain/shore_foam_04@1x.webp"
+    },
+    "05": {
+     "file@2x": "terrain/shore_foam_05@2x.webp",
+     "file@1x": "terrain/shore_foam_05@1x.webp"
+    },
+    "06": {
+     "file@2x": "terrain/shore_foam_06@2x.webp",
+     "file@1x": "terrain/shore_foam_06@1x.webp"
+    },
+    "07": {
+     "file@2x": "terrain/shore_foam_07@2x.webp",
+     "file@1x": "terrain/shore_foam_07@1x.webp"
+    },
+    "08": {
+     "file@2x": "terrain/shore_foam_08@2x.webp",
+     "file@1x": "terrain/shore_foam_08@1x.webp"
+    },
+    "09": {
+     "file@2x": "terrain/shore_foam_09@2x.webp",
+     "file@1x": "terrain/shore_foam_09@1x.webp"
+    },
+    "10": {
+     "file@2x": "terrain/shore_foam_10@2x.webp",
+     "file@1x": "terrain/shore_foam_10@1x.webp"
+    },
+    "11": {
+     "file@2x": "terrain/shore_foam_11@2x.webp",
+     "file@1x": "terrain/shore_foam_11@1x.webp"
+    },
+    "12": {
+     "file@2x": "terrain/shore_foam_12@2x.webp",
+     "file@1x": "terrain/shore_foam_12@1x.webp"
+    },
+    "13": {
+     "file@2x": "terrain/shore_foam_13@2x.webp",
+     "file@1x": "terrain/shore_foam_13@1x.webp"
+    },
+    "14": {
+     "file@2x": "terrain/shore_foam_14@2x.webp",
+     "file@1x": "terrain/shore_foam_14@1x.webp"
+    }
+   }
+  },
+  "decals": {
+   "grass_tuft": {
+    "file@2x": "terrain/decals/grass_tuft@2x.webp",
+    "file@1x": "terrain/decals/grass_tuft@1x.webp",
+    "size@2x": [
+     68,
+     56
+    ],
+    "anchor@2x": [
+     34,
+     48
+    ],
+    "ground": false
+   },
+   "flowers": {
+    "file@2x": "terrain/decals/flowers@2x.webp",
+    "file@1x": "terrain/decals/flowers@1x.webp",
+    "size@2x": [
+     72,
+     52
+    ],
+    "anchor@2x": [
+     36,
+     26
+    ],
+    "ground": true
+   },
+   "gravel": {
+    "file@2x": "terrain/decals/gravel@2x.webp",
+    "file@1x": "terrain/decals/gravel@1x.webp",
+    "size@2x": [
+     88,
+     58
+    ],
+    "anchor@2x": [
+     44,
+     29
+    ],
+    "ground": true
+   },
+   "mud_patch": {
+    "file@2x": "terrain/decals/mud_patch@2x.webp",
+    "file@1x": "terrain/decals/mud_patch@1x.webp",
+    "size@2x": [
+     118,
+     76
+    ],
+    "anchor@2x": [
+     59,
+     38
+    ],
+    "ground": true
+   },
+   "fallen_leaves": {
+    "file@2x": "terrain/decals/fallen_leaves@2x.webp",
+    "file@1x": "terrain/decals/fallen_leaves@1x.webp",
+    "size@2x": [
+     98,
+     73
+    ],
+    "anchor@2x": [
+     49,
+     36
+    ],
+    "ground": true
+   },
+   "mushrooms": {
+    "file@2x": "terrain/decals/mushrooms@2x.webp",
+    "file@1x": "terrain/decals/mushrooms@1x.webp",
+    "size@2x": [
+     58,
+     54
+    ],
+    "anchor@2x": [
+     29,
+     46
+    ],
+    "ground": false
+   },
+   "rock_small": {
+    "file@2x": "terrain/decals/rock_small@2x.webp",
+    "file@1x": "terrain/decals/rock_small@1x.webp",
+    "size@2x": [
+     64,
+     50
+    ],
+    "anchor@2x": [
+     32,
+     42
+    ],
+    "ground": false
+   },
+   "boulder": {
+    "file@2x": "terrain/decals/boulder@2x.webp",
+    "file@1x": "terrain/decals/boulder@1x.webp",
+    "size@2x": [
+     138,
+     115
+    ],
+    "anchor@2x": [
+     69,
+     101
+    ],
+    "ground": false
+   },
+   "fence": {
+    "file@2x": "terrain/decals/fence@2x.webp",
+    "file@1x": "terrain/decals/fence@1x.webp",
+    "size@2x": [
+     148,
+     139
+    ],
+    "anchor@2x": [
+     74,
+     122
+    ],
+    "ground": false
+   },
+   "signpost": {
+    "file@2x": "terrain/decals/signpost@2x.webp",
+    "file@1x": "terrain/decals/signpost@1x.webp",
+    "size@2x": [
+     55,
+     78
+    ],
+    "anchor@2x": [
+     27,
+     67
+    ],
+    "ground": false
+   },
+   "broken_pillar": {
+    "file@2x": "terrain/decals/broken_pillar@2x.webp",
+    "file@1x": "terrain/decals/broken_pillar@1x.webp",
+    "size@2x": [
+     88,
+     98
+    ],
+    "anchor@2x": [
+     44,
+     85
+    ],
+    "ground": false
+   },
+   "campfire": {
+    "file@2x": "terrain/decals/campfire@2x.webp",
+    "file@1x": "terrain/decals/campfire@1x.webp",
+    "size@2x": [
+     108,
+     99
+    ],
+    "anchor@2x": [
+     54,
+     86
+    ],
+    "ground": false
+   },
+   "barrel": {
+    "file@2x": "terrain/decals/barrel@2x.webp",
+    "file@1x": "terrain/decals/barrel@1x.webp",
+    "size@2x": [
+     49,
+     64
+    ],
+    "anchor@2x": [
+     24,
+     55
+    ],
+    "ground": false
+   },
+   "crate": {
+    "file@2x": "terrain/decals/crate@2x.webp",
+    "file@1x": "terrain/decals/crate@1x.webp",
+    "size@2x": [
+     63,
+     72
+    ],
+    "anchor@2x": [
+     31,
+     62
+    ],
+    "ground": false
+   },
+   "crate_stack": {
+    "file@2x": "terrain/decals/crate_stack@2x.webp",
+    "file@1x": "terrain/decals/crate_stack@1x.webp",
+    "size@2x": [
+     83,
+     108
+    ],
+    "anchor@2x": [
+     41,
+     94
+    ],
+    "ground": false
+   },
+   "reeds": {
+    "file@2x": "terrain/decals/reeds@2x.webp",
+    "file@1x": "terrain/decals/reeds@1x.webp",
+    "size@2x": [
+     78,
+     88
+    ],
+    "anchor@2x": [
+     39,
+     76
+    ],
+    "ground": false
+   },
+   "lily_pads": {
+    "file@2x": "terrain/decals/lily_pads@2x.webp",
+    "file@1x": "terrain/decals/lily_pads@1x.webp",
+    "size@2x": [
+     108,
+     77
+    ],
+    "anchor@2x": [
+     54,
+     38
+    ],
+    "ground": true
+   },
+   "fern": {
+    "file@2x": "terrain/decals/fern@2x.webp",
+    "file@1x": "terrain/decals/fern@1x.webp",
+    "size@2x": [
+     88,
+     60
+    ],
+    "anchor@2x": [
+     44,
+     51
+    ],
+    "ground": false
+   },
+   "shrub": {
+    "file@2x": "terrain/decals/shrub@2x.webp",
+    "file@1x": "terrain/decals/shrub@1x.webp",
+    "size@2x": [
+     108,
+     84
+    ],
+    "anchor@2x": [
+     54,
+     73
+    ],
+    "ground": false
+   },
+   "log_pile": {
+    "file@2x": "terrain/decals/log_pile@2x.webp",
+    "file@1x": "terrain/decals/log_pile@1x.webp",
+    "size@2x": [
+     118,
+     86
+    ],
+    "anchor@2x": [
+     59,
+     75
+    ],
+    "ground": false
+   }
+  },
+  "trees": {
+   "oak": {
+    "sway@2x": "terrain/tree_oak_sway@2x.webp",
+    "sway@1x": "terrain/tree_oak_sway@1x.webp",
+    "fell@2x": "terrain/tree_oak_fell@2x.webp",
+    "fell@1x": "terrain/tree_oak_fell@1x.webp",
+    "frame_size@2x": [
+     320,
+     384
+    ],
+    "frame_size@1x": [
+     160,
+     192
+    ],
+    "anchor@2x": [
+     160,
+     356
+    ],
+    "anchor@1x": [
+     80,
+     178
+    ],
+    "sway": {
+     "frames": 4,
+     "fps": 4,
+     "loop": true
+    },
+    "fell": {
+     "frames": 5,
+     "fps": 8,
+     "loop": false,
+     "note": "frames 0-3 falling, frame 4 = stump (hold)"
+    }
+   },
+   "pine": {
+    "sway@2x": "terrain/tree_pine_sway@2x.webp",
+    "sway@1x": "terrain/tree_pine_sway@1x.webp",
+    "fell@2x": "terrain/tree_pine_fell@2x.webp",
+    "fell@1x": "terrain/tree_pine_fell@1x.webp",
+    "frame_size@2x": [
+     320,
+     384
+    ],
+    "frame_size@1x": [
+     160,
+     192
+    ],
+    "anchor@2x": [
+     160,
+     356
+    ],
+    "anchor@1x": [
+     80,
+     178
+    ],
+    "sway": {
+     "frames": 4,
+     "fps": 4,
+     "loop": true
+    },
+    "fell": {
+     "frames": 5,
+     "fps": 8,
+     "loop": false,
+     "note": "frames 0-3 falling, frame 4 = stump (hold)"
+    }
+   },
+   "twisted": {
+    "sway@2x": "terrain/tree_twisted_sway@2x.webp",
+    "sway@1x": "terrain/tree_twisted_sway@1x.webp",
+    "fell@2x": "terrain/tree_twisted_fell@2x.webp",
+    "fell@1x": "terrain/tree_twisted_fell@1x.webp",
+    "frame_size@2x": [
+     320,
+     384
+    ],
+    "frame_size@1x": [
+     160,
+     192
+    ],
+    "anchor@2x": [
+     160,
+     356
+    ],
+    "anchor@1x": [
+     80,
+     178
+    ],
+    "sway": {
+     "frames": 4,
+     "fps": 4,
+     "loop": true
+    },
+    "fell": {
+     "frames": 5,
+     "fps": 8,
+     "loop": false,
+     "note": "frames 0-3 falling, frame 4 = stump (hold)"
+    }
+   },
+   "birch": {
+    "sway@2x": "terrain/tree_birch_sway@2x.webp",
+    "sway@1x": "terrain/tree_birch_sway@1x.webp",
+    "fell@2x": "terrain/tree_birch_fell@2x.webp",
+    "fell@1x": "terrain/tree_birch_fell@1x.webp",
+    "frame_size@2x": [
+     320,
+     384
+    ],
+    "frame_size@1x": [
+     160,
+     192
+    ],
+    "anchor@2x": [
+     160,
+     356
+    ],
+    "anchor@1x": [
+     80,
+     178
+    ],
+    "sway": {
+     "frames": 4,
+     "fps": 4,
+     "loop": true
+    },
+    "fell": {
+     "frames": 5,
+     "fps": 8,
+     "loop": false,
+     "note": "frames 0-3 falling, frame 4 = stump (hold)"
+    }
+   },
+   "maple": {
+    "sway@2x": "terrain/tree_maple_sway@2x.webp",
+    "sway@1x": "terrain/tree_maple_sway@1x.webp",
+    "fell@2x": "terrain/tree_maple_fell@2x.webp",
+    "fell@1x": "terrain/tree_maple_fell@1x.webp",
+    "frame_size@2x": [
+     320,
+     384
+    ],
+    "frame_size@1x": [
+     160,
+     192
+    ],
+    "anchor@2x": [
+     160,
+     356
+    ],
+    "anchor@1x": [
+     80,
+     178
+    ],
+    "sway": {
+     "frames": 4,
+     "fps": 4,
+     "loop": true
+    },
+    "fell": {
+     "frames": 5,
+     "fps": 8,
+     "loop": false,
+     "note": "frames 0-3 falling, frame 4 = stump (hold)"
+    }
+   },
+   "palm": {
+    "sway@2x": "terrain/tree_palm_sway@2x.webp",
+    "sway@1x": "terrain/tree_palm_sway@1x.webp",
+    "fell@2x": "terrain/tree_palm_fell@2x.webp",
+    "fell@1x": "terrain/tree_palm_fell@1x.webp",
+    "frame_size@2x": [
+     320,
+     384
+    ],
+    "frame_size@1x": [
+     160,
+     192
+    ],
+    "anchor@2x": [
+     160,
+     356
+    ],
+    "anchor@1x": [
+     80,
+     178
+    ],
+    "sway": {
+     "frames": 4,
+     "fps": 4,
+     "loop": true
+    },
+    "fell": {
+     "frames": 5,
+     "fps": 8,
+     "loop": false,
+     "note": "frames 0-3 falling, frame 4 = stump (hold)"
+    }
    }
   },
   "goldmine": {
-   "sheet@2x": "terrain/goldmine_sheet@2x.png",
-   "sheet@1x": "terrain/goldmine_sheet@1x.png",
+   "sheet@2x": "terrain/goldmine_sheet@2x.webp",
+   "sheet@1x": "terrain/goldmine_sheet@1x.webp",
    "frame_size@2x": [
     540,
     440
@@ -575,16 +1163,30 @@
     135,
     151
    ],
-   "anchor_meaning": "center of the footprint on the ground (trunk base for trees)",
-   "footprint_tiles": [
-    2,
-    2
-   ],
-   "singles": {
-    "goldmine_full": "terrain/goldmine_full@2x.png",
-    "goldmine_depleted": "terrain/goldmine_depleted@2x.png"
+   "glint": {
+    "file@2x": "terrain/goldmine_glint@2x.webp",
+    "file@1x": "terrain/goldmine_glint@1x.webp",
+    "frames": 8,
+    "fps": 8,
+    "blend": "additive"
    }
-  }
+  },
+  "ambient": {
+   "cloud": {
+    "file": "terrain/ambient_cloud_shadow_1024.webp",
+    "note": "tileable cloud shadows, scroll slowly (e.g. 6px/s) over the ground, normal blend"
+   },
+   "vignette": {
+    "file": "terrain/ambient_vignette_1688x780.webp",
+    "note": "screen-space vignette @2x, top layer under HUD"
+   },
+   "sunlight": {
+    "file": "terrain/ambient_sunlight_1688x780.webp",
+    "note": "screen-space warm light from upper-left, additive or screen blend"
+   }
+  },
+  "transition_rule": "marching squares on tile corners. Index = N*8+E*4+S*2+W*1, bit=1 means the corner is the OTHER terrain (water for shore_XX, dirt for grass_dirt_XX). 0 -> grass_0, 15 -> water_0 / dirt_0. Corners: N=top vertex, E=right, S=bottom, W=left. Covers straight edges (3,6,9,12), outer corners (1,2,4,8), inner corners (7,11,13,14), diagonals (5,10).",
+  "variant_rule": "grass_0..7 / dirt_0..7 share identical edges; pick randomly per tile (e.g. hash(gx,gy)%8)"
  },
  "buildings": {
   "a_main": {
@@ -593,8 +1195,8 @@
     3,
     3
    ],
-   "sheet@2x": "buildings/faction_a/a_main_sheet@2x.png",
-   "sheet@1x": "buildings/faction_a/a_main_sheet@1x.png",
+   "sheet@2x": "buildings/faction_a/a_main_sheet@2x.webp",
+   "sheet@1x": "buildings/faction_a/a_main_sheet@1x.webp",
    "frame_size@2x": [
     800,
     1128
@@ -625,8 +1227,8 @@
     2,
     2
    ],
-   "sheet@2x": "buildings/faction_a/a_barracks_sheet@2x.png",
-   "sheet@1x": "buildings/faction_a/a_barracks_sheet@1x.png",
+   "sheet@2x": "buildings/faction_a/a_barracks_sheet@2x.webp",
+   "sheet@1x": "buildings/faction_a/a_barracks_sheet@1x.webp",
    "frame_size@2x": [
     544,
     520
@@ -657,8 +1259,8 @@
     2,
     2
    ],
-   "sheet@2x": "buildings/faction_a/a_house_sheet@2x.png",
-   "sheet@1x": "buildings/faction_a/a_house_sheet@1x.png",
+   "sheet@2x": "buildings/faction_a/a_house_sheet@2x.webp",
+   "sheet@1x": "buildings/faction_a/a_house_sheet@1x.webp",
    "frame_size@2x": [
     544,
     517
@@ -689,8 +1291,8 @@
     3,
     3
    ],
-   "sheet@2x": "buildings/faction_b/b_main_sheet@2x.png",
-   "sheet@1x": "buildings/faction_b/b_main_sheet@1x.png",
+   "sheet@2x": "buildings/faction_b/b_main_sheet@2x.webp",
+   "sheet@1x": "buildings/faction_b/b_main_sheet@1x.webp",
    "frame_size@2x": [
     800,
     748
@@ -721,8 +1323,8 @@
     2,
     2
    ],
-   "sheet@2x": "buildings/faction_b/b_barracks_sheet@2x.png",
-   "sheet@1x": "buildings/faction_b/b_barracks_sheet@1x.png",
+   "sheet@2x": "buildings/faction_b/b_barracks_sheet@2x.webp",
+   "sheet@1x": "buildings/faction_b/b_barracks_sheet@1x.webp",
    "frame_size@2x": [
     544,
     498
@@ -753,8 +1355,8 @@
     2,
     2
    ],
-   "sheet@2x": "buildings/faction_b/b_house_sheet@2x.png",
-   "sheet@1x": "buildings/faction_b/b_house_sheet@1x.png",
+   "sheet@2x": "buildings/faction_b/b_house_sheet@2x.webp",
+   "sheet@1x": "buildings/faction_b/b_house_sheet@1x.webp",
    "frame_size@2x": [
     544,
     465
@@ -781,33 +1383,62 @@
   }
  },
  "units": {
+  "frame_size@2x": [
+   256,
+   256
+  ],
+  "frame_size@1x": [
+   128,
+   128
+  ],
+  "anchor@2x": [
+   128,
+   236
+  ],
+  "anchor@1x": [
+   64,
+   118
+  ],
+  "row_direction_order": [
+   "S",
+   "SE",
+   "E",
+   "NE",
+   "N",
+   "NW",
+   "W",
+   "SW"
+  ],
   "direction_lookup": "angle=atan2(dy_screen, dx_screen); index order in rows = S,SE,E,NE,N,NW,W,SW. NW/W/SW rows are pre-mirrored (flipX of NE/E/SE) and baked into the sheet.",
   "fps_recommended": {
-   "idle": 6,
-   "walk": 10,
-   "attack": 12,
-   "death": 10
+   "idle": 8,
+   "walk": 12,
+   "attack": 14,
+   "death": 12,
+   "gather_gold": 12,
+   "gather_wood": 12,
+   "carry_walk_gold": 12,
+   "carry_walk_wood": 12
   },
-  "attack_hit_frame": 3,
   "items": {
    "a_worker": {
     "faction": "faction_a",
     "role": "worker",
     "frame_size@2x": [
+     256,
+     256
+    ],
+    "frame_size@1x": [
      128,
      128
     ],
-    "frame_size@1x": [
-     64,
-     64
-    ],
     "anchor@2x": [
-     64,
-     118
+     128,
+     236
     ],
     "anchor@1x": [
-     32,
-     59
+     64,
+     118
     ],
     "row_direction_order": [
      "S",
@@ -824,92 +1455,318 @@
      "W": "flipX of E",
      "SW": "flipX of SE"
     },
+    "char_height@2x": 150,
     "animations": {
      "idle": {
-      "frames": 4,
-      "cols": 4,
+      "frames": 6,
+      "cols": 6,
       "rows": 8,
-      "file@2x": "units/faction_a/a_worker_idle@2x.png",
-      "file@1x": "units/faction_a/a_worker_idle@1x.png",
       "frame_order": [
        0,
        1,
        2,
-       3
+       3,
+       4,
+       5
       ],
-      "loop": true
+      "loop": true,
+      "file@2x": "units/faction_a/a_worker_idle@2x.webp",
+      "file@1x": "units/faction_a/a_worker_idle@1x.webp",
+      "frame@2x": [
+       136,
+       160
+      ],
+      "frame@1x": [
+       68,
+       80
+      ],
+      "anchor@2x": [
+       68,
+       156
+      ],
+      "anchor@1x": [
+       34.0,
+       78.0
+      ],
+      "fps": 8
      },
      "walk": {
-      "frames": 6,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_a/a_worker_walk@2x.png",
-      "file@1x": "units/faction_a/a_worker_walk@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": true
+      "loop": true,
+      "file@2x": "units/faction_a/a_worker_walk@2x.webp",
+      "file@1x": "units/faction_a/a_worker_walk@1x.webp",
+      "frame@2x": [
+       152,
+       164
+      ],
+      "frame@1x": [
+       76,
+       82
+      ],
+      "anchor@2x": [
+       76,
+       160
+      ],
+      "anchor@1x": [
+       38.0,
+       80.0
+      ],
+      "fps": 12
      },
      "attack": {
-      "frames": 6,
-      "hit_frame": 3,
-      "fps": 12,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_a/a_worker_attack@2x.png",
-      "file@1x": "units/faction_a/a_worker_attack@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": false
+      "loop": false,
+      "hit_frame": 4,
+      "release_frame": null,
+      "file@2x": "units/faction_a/a_worker_attack@2x.webp",
+      "file@1x": "units/faction_a/a_worker_attack@1x.webp",
+      "frame@2x": [
+       236,
+       168
+      ],
+      "frame@1x": [
+       118,
+       84
+      ],
+      "anchor@2x": [
+       116,
+       156
+      ],
+      "anchor@1x": [
+       58.0,
+       78.0
+      ],
+      "fps": 14
      },
      "death": {
-      "frames": 6,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_a/a_worker_death@2x.png",
-      "file@1x": "units/faction_a/a_worker_death@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": false
+      "loop": false,
+      "hold_last_frame": true,
+      "corpse_frame": 7,
+      "file@2x": "units/faction_a/a_worker_death@2x.webp",
+      "file@1x": "units/faction_a/a_worker_death@1x.webp",
+      "frame@2x": [
+       256,
+       176
+      ],
+      "frame@1x": [
+       128,
+       88
+      ],
+      "anchor@2x": [
+       128,
+       156
+      ],
+      "anchor@1x": [
+       64.0,
+       78.0
+      ],
+      "fps": 12
+     },
+     "gather_gold": {
+      "frames": 8,
+      "cols": 8,
+      "rows": 8,
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "loop": true,
+      "hit_frame": [
+       3,
+       6
+      ],
+      "file@2x": "units/faction_a/a_worker_gather_gold@2x.webp",
+      "file@1x": "units/faction_a/a_worker_gather_gold@1x.webp",
+      "frame@2x": [
+       232,
+       168
+      ],
+      "frame@1x": [
+       116,
+       84
+      ],
+      "anchor@2x": [
+       108,
+       156
+      ],
+      "anchor@1x": [
+       54.0,
+       78.0
+      ],
+      "fps": 12
+     },
+     "gather_wood": {
+      "frames": 8,
+      "cols": 8,
+      "rows": 8,
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "loop": true,
+      "hit_frame": [
+       3,
+       6
+      ],
+      "file@2x": "units/faction_a/a_worker_gather_wood@2x.webp",
+      "file@1x": "units/faction_a/a_worker_gather_wood@1x.webp",
+      "frame@2x": [
+       232,
+       168
+      ],
+      "frame@1x": [
+       116,
+       84
+      ],
+      "anchor@2x": [
+       108,
+       156
+      ],
+      "anchor@1x": [
+       54.0,
+       78.0
+      ],
+      "fps": 12
+     },
+     "carry_walk_gold": {
+      "frames": 8,
+      "cols": 8,
+      "rows": 8,
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "loop": true,
+      "file@2x": "units/faction_a/a_worker_carry_walk_gold@2x.webp",
+      "file@1x": "units/faction_a/a_worker_carry_walk_gold@1x.webp",
+      "frame@2x": [
+       112,
+       176
+      ],
+      "frame@1x": [
+       56,
+       88
+      ],
+      "anchor@2x": [
+       56,
+       172
+      ],
+      "anchor@1x": [
+       28.0,
+       86.0
+      ],
+      "fps": 12
+     },
+     "carry_walk_wood": {
+      "frames": 8,
+      "cols": 8,
+      "rows": 8,
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "loop": true,
+      "file@2x": "units/faction_a/a_worker_carry_walk_wood@2x.webp",
+      "file@1x": "units/faction_a/a_worker_carry_walk_wood@1x.webp",
+      "frame@2x": [
+       112,
+       188
+      ],
+      "frame@1x": [
+       56,
+       94
+      ],
+      "anchor@2x": [
+       56,
+       184
+      ],
+      "anchor@1x": [
+       28.0,
+       92.0
+      ],
+      "fps": 12
      }
-    },
-    "scale_note": "88px tall @2x"
+    }
    },
    "a_melee": {
     "faction": "faction_a",
     "role": "melee",
     "frame_size@2x": [
+     256,
+     256
+    ],
+    "frame_size@1x": [
      128,
      128
     ],
-    "frame_size@1x": [
-     64,
-     64
-    ],
     "anchor@2x": [
-     64,
-     118
+     128,
+     236
     ],
     "anchor@1x": [
-     32,
-     59
+     64,
+     118
     ],
     "row_direction_order": [
      "S",
@@ -926,92 +1783,170 @@
      "W": "flipX of E",
      "SW": "flipX of SE"
     },
+    "char_height@2x": 168,
     "animations": {
      "idle": {
-      "frames": 4,
-      "cols": 4,
+      "frames": 6,
+      "cols": 6,
       "rows": 8,
-      "file@2x": "units/faction_a/a_melee_idle@2x.png",
-      "file@1x": "units/faction_a/a_melee_idle@1x.png",
       "frame_order": [
        0,
        1,
        2,
-       3
+       3,
+       4,
+       5
       ],
-      "loop": true
+      "loop": true,
+      "file@2x": "units/faction_a/a_melee_idle@2x.webp",
+      "file@1x": "units/faction_a/a_melee_idle@1x.webp",
+      "frame@2x": [
+       120,
+       180
+      ],
+      "frame@1x": [
+       60,
+       90
+      ],
+      "anchor@2x": [
+       60,
+       176
+      ],
+      "anchor@1x": [
+       30.0,
+       88.0
+      ],
+      "fps": 8
      },
      "walk": {
-      "frames": 6,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_a/a_melee_walk@2x.png",
-      "file@1x": "units/faction_a/a_melee_walk@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": true
+      "loop": true,
+      "file@2x": "units/faction_a/a_melee_walk@2x.webp",
+      "file@1x": "units/faction_a/a_melee_walk@1x.webp",
+      "frame@2x": [
+       144,
+       180
+      ],
+      "frame@1x": [
+       72,
+       90
+      ],
+      "anchor@2x": [
+       72,
+       176
+      ],
+      "anchor@1x": [
+       36.0,
+       88.0
+      ],
+      "fps": 12
      },
      "attack": {
-      "frames": 6,
-      "hit_frame": 3,
-      "fps": 12,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_a/a_melee_attack@2x.png",
-      "file@1x": "units/faction_a/a_melee_attack@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": false
+      "loop": false,
+      "hit_frame": 4,
+      "release_frame": null,
+      "file@2x": "units/faction_a/a_melee_attack@2x.webp",
+      "file@1x": "units/faction_a/a_melee_attack@1x.webp",
+      "frame@2x": [
+       256,
+       188
+      ],
+      "frame@1x": [
+       128,
+       94
+      ],
+      "anchor@2x": [
+       128,
+       176
+      ],
+      "anchor@1x": [
+       64.0,
+       88.0
+      ],
+      "fps": 14
      },
      "death": {
-      "frames": 6,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_a/a_melee_death@2x.png",
-      "file@1x": "units/faction_a/a_melee_death@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": false
+      "loop": false,
+      "hold_last_frame": true,
+      "corpse_frame": 7,
+      "file@2x": "units/faction_a/a_melee_death@2x.webp",
+      "file@1x": "units/faction_a/a_melee_death@1x.webp",
+      "frame@2x": [
+       256,
+       196
+      ],
+      "frame@1x": [
+       128,
+       98
+      ],
+      "anchor@2x": [
+       128,
+       176
+      ],
+      "anchor@1x": [
+       64.0,
+       88.0
+      ],
+      "fps": 12
      }
-    },
-    "scale_note": "100px tall @2x"
+    }
    },
    "a_ranged": {
     "faction": "faction_a",
     "role": "ranged",
     "frame_size@2x": [
+     256,
+     256
+    ],
+    "frame_size@1x": [
      128,
      128
     ],
-    "frame_size@1x": [
-     64,
-     64
-    ],
     "anchor@2x": [
-     64,
-     118
+     128,
+     236
     ],
     "anchor@1x": [
-     32,
-     59
+     64,
+     118
     ],
     "row_direction_order": [
      "S",
@@ -1028,92 +1963,170 @@
      "W": "flipX of E",
      "SW": "flipX of SE"
     },
+    "char_height@2x": 162,
     "animations": {
      "idle": {
-      "frames": 4,
-      "cols": 4,
+      "frames": 6,
+      "cols": 6,
       "rows": 8,
-      "file@2x": "units/faction_a/a_ranged_idle@2x.png",
-      "file@1x": "units/faction_a/a_ranged_idle@1x.png",
       "frame_order": [
        0,
        1,
        2,
-       3
+       3,
+       4,
+       5
       ],
-      "loop": true
+      "loop": true,
+      "file@2x": "units/faction_a/a_ranged_idle@2x.webp",
+      "file@1x": "units/faction_a/a_ranged_idle@1x.webp",
+      "frame@2x": [
+       104,
+       172
+      ],
+      "frame@1x": [
+       52,
+       86
+      ],
+      "anchor@2x": [
+       52,
+       168
+      ],
+      "anchor@1x": [
+       26.0,
+       84.0
+      ],
+      "fps": 8
      },
      "walk": {
-      "frames": 6,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_a/a_ranged_walk@2x.png",
-      "file@1x": "units/faction_a/a_ranged_walk@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": true
+      "loop": true,
+      "file@2x": "units/faction_a/a_ranged_walk@2x.webp",
+      "file@1x": "units/faction_a/a_ranged_walk@1x.webp",
+      "frame@2x": [
+       120,
+       176
+      ],
+      "frame@1x": [
+       60,
+       88
+      ],
+      "anchor@2x": [
+       60,
+       172
+      ],
+      "anchor@1x": [
+       30.0,
+       86.0
+      ],
+      "fps": 12
      },
      "attack": {
-      "frames": 6,
-      "hit_frame": 3,
-      "fps": 12,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_a/a_ranged_attack@2x.png",
-      "file@1x": "units/faction_a/a_ranged_attack@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": false
+      "loop": false,
+      "hit_frame": 4,
+      "release_frame": 4,
+      "file@2x": "units/faction_a/a_ranged_attack@2x.webp",
+      "file@1x": "units/faction_a/a_ranged_attack@1x.webp",
+      "frame@2x": [
+       248,
+       180
+      ],
+      "frame@1x": [
+       124,
+       90
+      ],
+      "anchor@2x": [
+       124,
+       168
+      ],
+      "anchor@1x": [
+       62.0,
+       84.0
+      ],
+      "fps": 14
      },
      "death": {
-      "frames": 6,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_a/a_ranged_death@2x.png",
-      "file@1x": "units/faction_a/a_ranged_death@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": false
+      "loop": false,
+      "hold_last_frame": true,
+      "corpse_frame": 7,
+      "file@2x": "units/faction_a/a_ranged_death@2x.webp",
+      "file@1x": "units/faction_a/a_ranged_death@1x.webp",
+      "frame@2x": [
+       256,
+       188
+      ],
+      "frame@1x": [
+       128,
+       94
+      ],
+      "anchor@2x": [
+       128,
+       168
+      ],
+      "anchor@1x": [
+       64.0,
+       84.0
+      ],
+      "fps": 12
      }
-    },
-    "scale_note": "96px tall @2x"
+    }
    },
    "b_worker": {
     "faction": "faction_b",
     "role": "worker",
     "frame_size@2x": [
+     256,
+     256
+    ],
+    "frame_size@1x": [
      128,
      128
     ],
-    "frame_size@1x": [
-     64,
-     64
-    ],
     "anchor@2x": [
-     64,
-     118
+     128,
+     236
     ],
     "anchor@1x": [
-     32,
-     59
+     64,
+     118
     ],
     "row_direction_order": [
      "S",
@@ -1130,92 +2143,318 @@
      "W": "flipX of E",
      "SW": "flipX of SE"
     },
+    "char_height@2x": 150,
     "animations": {
      "idle": {
-      "frames": 4,
-      "cols": 4,
+      "frames": 6,
+      "cols": 6,
       "rows": 8,
-      "file@2x": "units/faction_b/b_worker_idle@2x.png",
-      "file@1x": "units/faction_b/b_worker_idle@1x.png",
       "frame_order": [
        0,
        1,
        2,
-       3
+       3,
+       4,
+       5
       ],
-      "loop": true
+      "loop": true,
+      "file@2x": "units/faction_b/b_worker_idle@2x.webp",
+      "file@1x": "units/faction_b/b_worker_idle@1x.webp",
+      "frame@2x": [
+       144,
+       160
+      ],
+      "frame@1x": [
+       72,
+       80
+      ],
+      "anchor@2x": [
+       68,
+       156
+      ],
+      "anchor@1x": [
+       34.0,
+       78.0
+      ],
+      "fps": 8
      },
      "walk": {
-      "frames": 6,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_b/b_worker_walk@2x.png",
-      "file@1x": "units/faction_b/b_worker_walk@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": true
+      "loop": true,
+      "file@2x": "units/faction_b/b_worker_walk@2x.webp",
+      "file@1x": "units/faction_b/b_worker_walk@1x.webp",
+      "frame@2x": [
+       168,
+       164
+      ],
+      "frame@1x": [
+       84,
+       82
+      ],
+      "anchor@2x": [
+       80,
+       160
+      ],
+      "anchor@1x": [
+       40.0,
+       80.0
+      ],
+      "fps": 12
      },
      "attack": {
-      "frames": 6,
-      "hit_frame": 3,
-      "fps": 12,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_b/b_worker_attack@2x.png",
-      "file@1x": "units/faction_b/b_worker_attack@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": false
+      "loop": false,
+      "hit_frame": 4,
+      "release_frame": null,
+      "file@2x": "units/faction_b/b_worker_attack@2x.webp",
+      "file@1x": "units/faction_b/b_worker_attack@1x.webp",
+      "frame@2x": [
+       236,
+       172
+      ],
+      "frame@1x": [
+       118,
+       86
+      ],
+      "anchor@2x": [
+       108,
+       160
+      ],
+      "anchor@1x": [
+       54.0,
+       80.0
+      ],
+      "fps": 14
      },
      "death": {
-      "frames": 6,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_b/b_worker_death@2x.png",
-      "file@1x": "units/faction_b/b_worker_death@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": false
+      "loop": false,
+      "hold_last_frame": true,
+      "corpse_frame": 7,
+      "file@2x": "units/faction_b/b_worker_death@2x.webp",
+      "file@1x": "units/faction_b/b_worker_death@1x.webp",
+      "frame@2x": [
+       256,
+       176
+      ],
+      "frame@1x": [
+       128,
+       88
+      ],
+      "anchor@2x": [
+       128,
+       156
+      ],
+      "anchor@1x": [
+       64.0,
+       78.0
+      ],
+      "fps": 12
+     },
+     "gather_gold": {
+      "frames": 8,
+      "cols": 8,
+      "rows": 8,
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "loop": true,
+      "hit_frame": [
+       3,
+       6
+      ],
+      "file@2x": "units/faction_b/b_worker_gather_gold@2x.webp",
+      "file@1x": "units/faction_b/b_worker_gather_gold@1x.webp",
+      "frame@2x": [
+       240,
+       172
+      ],
+      "frame@1x": [
+       120,
+       86
+      ],
+      "anchor@2x": [
+       112,
+       160
+      ],
+      "anchor@1x": [
+       56.0,
+       80.0
+      ],
+      "fps": 12
+     },
+     "gather_wood": {
+      "frames": 8,
+      "cols": 8,
+      "rows": 8,
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "loop": true,
+      "hit_frame": [
+       3,
+       6
+      ],
+      "file@2x": "units/faction_b/b_worker_gather_wood@2x.webp",
+      "file@1x": "units/faction_b/b_worker_gather_wood@1x.webp",
+      "frame@2x": [
+       240,
+       172
+      ],
+      "frame@1x": [
+       120,
+       86
+      ],
+      "anchor@2x": [
+       112,
+       160
+      ],
+      "anchor@1x": [
+       56.0,
+       80.0
+      ],
+      "fps": 12
+     },
+     "carry_walk_gold": {
+      "frames": 8,
+      "cols": 8,
+      "rows": 8,
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "loop": true,
+      "file@2x": "units/faction_b/b_worker_carry_walk_gold@2x.webp",
+      "file@1x": "units/faction_b/b_worker_carry_walk_gold@1x.webp",
+      "frame@2x": [
+       144,
+       176
+      ],
+      "frame@1x": [
+       72,
+       88
+      ],
+      "anchor@2x": [
+       72,
+       172
+      ],
+      "anchor@1x": [
+       36.0,
+       86.0
+      ],
+      "fps": 12
+     },
+     "carry_walk_wood": {
+      "frames": 8,
+      "cols": 8,
+      "rows": 8,
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "loop": true,
+      "file@2x": "units/faction_b/b_worker_carry_walk_wood@2x.webp",
+      "file@1x": "units/faction_b/b_worker_carry_walk_wood@1x.webp",
+      "frame@2x": [
+       144,
+       188
+      ],
+      "frame@1x": [
+       72,
+       94
+      ],
+      "anchor@2x": [
+       72,
+       184
+      ],
+      "anchor@1x": [
+       36.0,
+       92.0
+      ],
+      "fps": 12
      }
-    },
-    "scale_note": "88px tall @2x"
+    }
    },
    "b_melee": {
     "faction": "faction_b",
     "role": "melee",
     "frame_size@2x": [
+     256,
+     256
+    ],
+    "frame_size@1x": [
      128,
      128
     ],
-    "frame_size@1x": [
-     64,
-     64
-    ],
     "anchor@2x": [
-     64,
-     118
+     128,
+     236
     ],
     "anchor@1x": [
-     32,
-     59
+     64,
+     118
     ],
     "row_direction_order": [
      "S",
@@ -1232,92 +2471,170 @@
      "W": "flipX of E",
      "SW": "flipX of SE"
     },
+    "char_height@2x": 168,
     "animations": {
      "idle": {
-      "frames": 4,
-      "cols": 4,
+      "frames": 6,
+      "cols": 6,
       "rows": 8,
-      "file@2x": "units/faction_b/b_melee_idle@2x.png",
-      "file@1x": "units/faction_b/b_melee_idle@1x.png",
       "frame_order": [
        0,
        1,
        2,
-       3
+       3,
+       4,
+       5
       ],
-      "loop": true
+      "loop": true,
+      "file@2x": "units/faction_b/b_melee_idle@2x.webp",
+      "file@1x": "units/faction_b/b_melee_idle@1x.webp",
+      "frame@2x": [
+       168,
+       180
+      ],
+      "frame@1x": [
+       84,
+       90
+      ],
+      "anchor@2x": [
+       84,
+       176
+      ],
+      "anchor@1x": [
+       42.0,
+       88.0
+      ],
+      "fps": 8
      },
      "walk": {
-      "frames": 6,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_b/b_melee_walk@2x.png",
-      "file@1x": "units/faction_b/b_melee_walk@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": true
+      "loop": true,
+      "file@2x": "units/faction_b/b_melee_walk@2x.webp",
+      "file@1x": "units/faction_b/b_melee_walk@1x.webp",
+      "frame@2x": [
+       176,
+       180
+      ],
+      "frame@1x": [
+       88,
+       90
+      ],
+      "anchor@2x": [
+       88,
+       176
+      ],
+      "anchor@1x": [
+       44.0,
+       88.0
+      ],
+      "fps": 12
      },
      "attack": {
-      "frames": 6,
-      "hit_frame": 3,
-      "fps": 12,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_b/b_melee_attack@2x.png",
-      "file@1x": "units/faction_b/b_melee_attack@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": false
+      "loop": false,
+      "hit_frame": 4,
+      "release_frame": null,
+      "file@2x": "units/faction_b/b_melee_attack@2x.webp",
+      "file@1x": "units/faction_b/b_melee_attack@1x.webp",
+      "frame@2x": [
+       208,
+       204
+      ],
+      "frame@1x": [
+       104,
+       102
+      ],
+      "anchor@2x": [
+       104,
+       196
+      ],
+      "anchor@1x": [
+       52.0,
+       98.0
+      ],
+      "fps": 14
      },
      "death": {
-      "frames": 6,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_b/b_melee_death@2x.png",
-      "file@1x": "units/faction_b/b_melee_death@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": false
+      "loop": false,
+      "hold_last_frame": true,
+      "corpse_frame": 7,
+      "file@2x": "units/faction_b/b_melee_death@2x.webp",
+      "file@1x": "units/faction_b/b_melee_death@1x.webp",
+      "frame@2x": [
+       256,
+       192
+      ],
+      "frame@1x": [
+       128,
+       96
+      ],
+      "anchor@2x": [
+       128,
+       172
+      ],
+      "anchor@1x": [
+       64.0,
+       86.0
+      ],
+      "fps": 12
      }
-    },
-    "scale_note": "100px tall @2x"
+    }
    },
    "b_ranged": {
     "faction": "faction_b",
     "role": "ranged",
     "frame_size@2x": [
+     256,
+     256
+    ],
+    "frame_size@1x": [
      128,
      128
     ],
-    "frame_size@1x": [
-     64,
-     64
-    ],
     "anchor@2x": [
-     64,
-     118
+     128,
+     236
     ],
     "anchor@1x": [
-     32,
-     59
+     64,
+     118
     ],
     "row_direction_order": [
      "S",
@@ -1334,279 +2651,1203 @@
      "W": "flipX of E",
      "SW": "flipX of SE"
     },
+    "char_height@2x": 162,
     "animations": {
      "idle": {
-      "frames": 4,
-      "cols": 4,
+      "frames": 6,
+      "cols": 6,
       "rows": 8,
-      "file@2x": "units/faction_b/b_ranged_idle@2x.png",
-      "file@1x": "units/faction_b/b_ranged_idle@1x.png",
       "frame_order": [
        0,
        1,
        2,
-       3
+       3,
+       4,
+       5
       ],
-      "loop": true
+      "loop": true,
+      "file@2x": "units/faction_b/b_ranged_idle@2x.webp",
+      "file@1x": "units/faction_b/b_ranged_idle@1x.webp",
+      "frame@2x": [
+       168,
+       172
+      ],
+      "frame@1x": [
+       84,
+       86
+      ],
+      "anchor@2x": [
+       84,
+       168
+      ],
+      "anchor@1x": [
+       42.0,
+       84.0
+      ],
+      "fps": 8
      },
      "walk": {
-      "frames": 6,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_b/b_ranged_walk@2x.png",
-      "file@1x": "units/faction_b/b_ranged_walk@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": true
+      "loop": true,
+      "file@2x": "units/faction_b/b_ranged_walk@2x.webp",
+      "file@1x": "units/faction_b/b_ranged_walk@1x.webp",
+      "frame@2x": [
+       184,
+       180
+      ],
+      "frame@1x": [
+       92,
+       90
+      ],
+      "anchor@2x": [
+       92,
+       172
+      ],
+      "anchor@1x": [
+       46.0,
+       86.0
+      ],
+      "fps": 12
      },
      "attack": {
-      "frames": 6,
-      "hit_frame": 3,
-      "fps": 12,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_b/b_ranged_attack@2x.png",
-      "file@1x": "units/faction_b/b_ranged_attack@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": false
+      "loop": false,
+      "hit_frame": 4,
+      "release_frame": 4,
+      "file@2x": "units/faction_b/b_ranged_attack@2x.webp",
+      "file@1x": "units/faction_b/b_ranged_attack@1x.webp",
+      "frame@2x": [
+       256,
+       180
+      ],
+      "frame@1x": [
+       128,
+       90
+      ],
+      "anchor@2x": [
+       128,
+       168
+      ],
+      "anchor@1x": [
+       64.0,
+       84.0
+      ],
+      "fps": 14
      },
      "death": {
-      "frames": 6,
-      "cols": 6,
+      "frames": 8,
+      "cols": 8,
       "rows": 8,
-      "file@2x": "units/faction_b/b_ranged_death@2x.png",
-      "file@1x": "units/faction_b/b_ranged_death@1x.png",
       "frame_order": [
        0,
        1,
        2,
        3,
        4,
-       5
+       5,
+       6,
+       7
       ],
-      "loop": false
+      "loop": false,
+      "hold_last_frame": true,
+      "corpse_frame": 7,
+      "file@2x": "units/faction_b/b_ranged_death@2x.webp",
+      "file@1x": "units/faction_b/b_ranged_death@1x.webp",
+      "frame@2x": [
+       256,
+       188
+      ],
+      "frame@1x": [
+       128,
+       94
+      ],
+      "anchor@2x": [
+       128,
+       168
+      ],
+      "anchor@1x": [
+       64.0,
+       84.0
+      ],
+      "fps": 12
      }
-    },
-    "scale_note": "96px tall @2x"
+    }
    }
   }
  },
  "ui": {
-  "button": {
-   "states": {
-    "normal": {
-     "file@2x": "ui/button_normal@2x.png",
-     "file@1x": "ui/button_normal@1x.png"
-    },
-    "pressed": {
-     "file@2x": "ui/button_pressed@2x.png",
-     "file@1x": "ui/button_pressed@1x.png"
-    },
-    "disabled": {
-     "file@2x": "ui/button_disabled@2x.png",
-     "file@1x": "ui/button_disabled@1x.png"
+  "nine_slice": {
+   "button": {
+    "size@1x": [
+     48,
+     48
+    ],
+    "margins@1x": [
+     16,
+     16,
+     16,
+     16
+    ],
+    "states": {
+     "normal": {
+      "@1x": "ui/button_normal@1x.webp",
+      "@2x": "ui/button_normal@2x.webp",
+      "@3x": "ui/button_normal@3x.webp"
+     },
+     "pressed": {
+      "@1x": "ui/button_pressed@1x.webp",
+      "@2x": "ui/button_pressed@2x.webp",
+      "@3x": "ui/button_pressed@3x.webp"
+     },
+     "disabled": {
+      "@1x": "ui/button_disabled@1x.webp",
+      "@2x": "ui/button_disabled@2x.webp",
+      "@3x": "ui/button_disabled@3x.webp"
+     },
+     "highlighted": {
+      "@1x": "ui/button_highlighted@1x.webp",
+      "@2x": "ui/button_highlighted@2x.webp",
+      "@3x": "ui/button_highlighted@3x.webp"
+     }
     }
    },
-   "size@2x": [
-    96,
+   "button_round": {
+    "size@1x": [
+     40,
+     40
+    ],
+    "margins@1x": [
+     19,
+     19,
+     19,
+     19
+    ],
+    "states": {
+     "normal": {
+      "@1x": "ui/button_round_normal@1x.webp",
+      "@2x": "ui/button_round_normal@2x.webp",
+      "@3x": "ui/button_round_normal@3x.webp"
+     },
+     "pressed": {
+      "@1x": "ui/button_round_pressed@1x.webp",
+      "@2x": "ui/button_round_pressed@2x.webp",
+      "@3x": "ui/button_round_pressed@3x.webp"
+     },
+     "disabled": {
+      "@1x": "ui/button_round_disabled@1x.webp",
+      "@2x": "ui/button_round_disabled@2x.webp",
+      "@3x": "ui/button_round_disabled@3x.webp"
+     },
+     "highlighted": {
+      "@1x": "ui/button_round_highlighted@1x.webp",
+      "@2x": "ui/button_round_highlighted@2x.webp",
+      "@3x": "ui/button_round_highlighted@3x.webp"
+     }
+    }
+   },
+   "panel": {
+    "size@1x": [
+     64,
+     64
+    ],
+    "margins@1x": [
+     18,
+     18,
+     18,
+     18
+    ],
+    "states": {
+     "normal": {
+      "@1x": "ui/panel_normal@1x.webp",
+      "@2x": "ui/panel_normal@2x.webp",
+      "@3x": "ui/panel_normal@3x.webp"
+     }
+    }
+   }
+  },
+  "icons": {
+   "cmd": {
+    "move": {
+     "128": "ui/icons/cmd_move_128.webp",
+     "64": "ui/icons/cmd_move_64.webp"
+    },
+    "stop": {
+     "128": "ui/icons/cmd_stop_128.webp",
+     "64": "ui/icons/cmd_stop_64.webp"
+    },
+    "attack": {
+     "128": "ui/icons/cmd_attack_128.webp",
+     "64": "ui/icons/cmd_attack_64.webp"
+    },
+    "patrol": {
+     "128": "ui/icons/cmd_patrol_128.webp",
+     "64": "ui/icons/cmd_patrol_64.webp"
+    },
+    "gather": {
+     "128": "ui/icons/cmd_gather_128.webp",
+     "64": "ui/icons/cmd_gather_64.webp"
+    },
+    "build": {
+     "128": "ui/icons/cmd_build_128.webp",
+     "64": "ui/icons/cmd_build_64.webp"
+    },
+    "return_resources": {
+     "128": "ui/icons/cmd_return_resources_128.webp",
+     "64": "ui/icons/cmd_return_resources_64.webp"
+    },
+    "rally": {
+     "128": "ui/icons/cmd_rally_128.webp",
+     "64": "ui/icons/cmd_rally_64.webp"
+    }
+   },
+   "skill": {
+    "tide_ring": {
+     "128": "ui/icons/skill_tide_ring_128.webp",
+     "64": "ui/icons/skill_tide_ring_64.webp"
+    },
+    "lava_slam": {
+     "128": "ui/icons/skill_lava_slam_128.webp",
+     "64": "ui/icons/skill_lava_slam_64.webp"
+    }
+   },
+   "res": {
+    "gold": {
+     "128": "ui/icons/res_gold_128.webp",
+     "64": "ui/icons/res_gold_64.webp"
+    },
+    "wood": {
+     "128": "ui/icons/res_wood_128.webp",
+     "64": "ui/icons/res_wood_64.webp"
+    },
+    "population": {
+     "128": "ui/icons/res_population_128.webp",
+     "64": "ui/icons/res_population_64.webp"
+    }
+   },
+   "unit": {
+    "a_worker": {
+     "128": "ui/icons/unit_a_worker_128.webp",
+     "64": "ui/icons/unit_a_worker_64.webp"
+    },
+    "a_melee": {
+     "128": "ui/icons/unit_a_melee_128.webp",
+     "64": "ui/icons/unit_a_melee_64.webp"
+    },
+    "a_ranged": {
+     "128": "ui/icons/unit_a_ranged_128.webp",
+     "64": "ui/icons/unit_a_ranged_64.webp"
+    },
+    "b_worker": {
+     "128": "ui/icons/unit_b_worker_128.webp",
+     "64": "ui/icons/unit_b_worker_64.webp"
+    },
+    "b_melee": {
+     "128": "ui/icons/unit_b_melee_128.webp",
+     "64": "ui/icons/unit_b_melee_64.webp"
+    },
+    "b_ranged": {
+     "128": "ui/icons/unit_b_ranged_128.webp",
+     "64": "ui/icons/unit_b_ranged_64.webp"
+    }
+   },
+   "building": {
+    "a_main": {
+     "128": "ui/icons/building_a_main_128.webp",
+     "64": "ui/icons/building_a_main_64.webp"
+    },
+    "a_barracks": {
+     "128": "ui/icons/building_a_barracks_128.webp",
+     "64": "ui/icons/building_a_barracks_64.webp"
+    },
+    "a_house": {
+     "128": "ui/icons/building_a_house_128.webp",
+     "64": "ui/icons/building_a_house_64.webp"
+    },
+    "b_main": {
+     "128": "ui/icons/building_b_main_128.webp",
+     "64": "ui/icons/building_b_main_64.webp"
+    },
+    "b_barracks": {
+     "128": "ui/icons/building_b_barracks_128.webp",
+     "64": "ui/icons/building_b_barracks_64.webp"
+    },
+    "b_house": {
+     "128": "ui/icons/building_b_house_128.webp",
+     "64": "ui/icons/building_b_house_64.webp"
+    }
+   }
+  },
+  "health_bar": {
+   "unit": {
+    "size@1x": [
+     56,
+     9
+    ],
+    "fill_rect@1x": [
+     3,
+     3,
+     50,
+     3
+    ],
+    "frame": {
+     "@1x": "ui/hb_unit_frame@1x.webp",
+     "@2x": "ui/hb_unit_frame@2x.webp",
+     "@3x": "ui/hb_unit_frame@3x.webp"
+    },
+    "green": {
+     "@1x": "ui/hb_unit_fill_green@1x.webp",
+     "@2x": "ui/hb_unit_fill_green@2x.webp",
+     "@3x": "ui/hb_unit_fill_green@3x.webp"
+    },
+    "yellow": {
+     "@1x": "ui/hb_unit_fill_yellow@1x.webp",
+     "@2x": "ui/hb_unit_fill_yellow@2x.webp",
+     "@3x": "ui/hb_unit_fill_yellow@3x.webp"
+    },
+    "red": {
+     "@1x": "ui/hb_unit_fill_red@1x.webp",
+     "@2x": "ui/hb_unit_fill_red@2x.webp",
+     "@3x": "ui/hb_unit_fill_red@3x.webp"
+    },
+    "chip": {
+     "@1x": "ui/hb_unit_fill_chip@1x.webp",
+     "@2x": "ui/hb_unit_fill_chip@2x.webp",
+     "@3x": "ui/hb_unit_fill_chip@3x.webp"
+    }
+   },
+   "building": {
+    "size@1x": [
+     110,
+     12
+    ],
+    "fill_rect@1x": [
+     3,
+     3,
+     104,
+     6
+    ],
+    "frame": {
+     "@1x": "ui/hb_building_frame@1x.webp",
+     "@2x": "ui/hb_building_frame@2x.webp",
+     "@3x": "ui/hb_building_frame@3x.webp"
+    },
+    "green": {
+     "@1x": "ui/hb_building_fill_green@1x.webp",
+     "@2x": "ui/hb_building_fill_green@2x.webp",
+     "@3x": "ui/hb_building_fill_green@3x.webp"
+    },
+    "yellow": {
+     "@1x": "ui/hb_building_fill_yellow@1x.webp",
+     "@2x": "ui/hb_building_fill_yellow@2x.webp",
+     "@3x": "ui/hb_building_fill_yellow@3x.webp"
+    },
+    "red": {
+     "@1x": "ui/hb_building_fill_red@1x.webp",
+     "@2x": "ui/hb_building_fill_red@2x.webp",
+     "@3x": "ui/hb_building_fill_red@3x.webp"
+    },
+    "chip": {
+     "@1x": "ui/hb_building_fill_chip@1x.webp",
+     "@2x": "ui/hb_building_fill_chip@2x.webp",
+     "@3x": "ui/hb_building_fill_chip@3x.webp"
+    }
+   },
+   "usage": "draw frame, then chip layer (lagging hp, shrinks to current over ~0.4s), then color fill cropped to hp ratio. green>60%, yellow 30-60%, red<30%"
+  },
+  "hud_layout_landscape": {
+   "screen": [
+    844,
+    390
+   ],
+   "safe_area": {
+    "left": 44,
+    "right": 44,
+    "top": 8,
+    "bottom": 8
+   },
+   "resource_bar": [
+    44,
+    8,
+    320,
+    40
+   ],
+   "menu_button": [
+    760,
+    8,
+    40,
+    40
+   ],
+   "pause_button": [
+    712,
+    8,
+    40,
+    40
+   ],
+   "minimap": [
+    44,
+    254,
+    128,
+    128
+   ],
+   "minimap_window": [
+    52,
+    262,
+    112,
+    112
+   ],
+   "info_panel": [
+    262,
+    286,
+    320,
     96
    ],
-   "size@1x": [
-    48,
+   "portrait": [
+    270,
+    294,
+    80,
+    80
+   ],
+   "command_grid": [
+    600,
+    254,
+    200,
+    128
+   ],
+   "command_cells": [
+    [
+     608,
+     262,
+     56,
+     56
+    ],
+    [
+     670,
+     262,
+     56,
+     56
+    ],
+    [
+     732,
+     262,
+     56,
+     56
+    ],
+    [
+     608,
+     320,
+     56,
+     56
+    ],
+    [
+     670,
+     320,
+     56,
+     56
+    ],
+    [
+     732,
+     320,
+     56,
+     56
+    ]
+   ],
+   "tooltip": [
+    560,
+    150,
+    240,
+    96
+   ]
+  }
+ },
+ "vfx": {
+  "hit_spark_melee": {
+   "file@2x": "vfx/hit_spark_melee@2x.webp",
+   "file@1x": "vfx/hit_spark_melee@1x.webp",
+   "frame_size@2x": [
+    128,
+    128
+   ],
+   "frame_size@1x": [
+    64,
+    64
+   ],
+   "frames": 6,
+   "cols": 6,
+   "rows": 1,
+   "fps": 20,
+   "anchor@2x": [
+    64,
+    70
+   ],
+   "anchor@1x": [
+    32,
+    35
+   ],
+   "blend": "additive",
+   "loop": false,
+   "note": "",
+   "additive": true
+  },
+  "hit_pierce": {
+   "file@2x": "vfx/hit_pierce@2x.webp",
+   "file@1x": "vfx/hit_pierce@1x.webp",
+   "frame_size@2x": [
+    128,
+    128
+   ],
+   "frame_size@1x": [
+    64,
+    64
+   ],
+   "frames": 6,
+   "cols": 6,
+   "rows": 1,
+   "fps": 20,
+   "anchor@2x": [
+    64,
+    70
+   ],
+   "anchor@1x": [
+    32,
+    35
+   ],
+   "blend": "additive",
+   "loop": false,
+   "note": "",
+   "additive": true
+  },
+  "firepot_explosion": {
+   "file@2x": "vfx/firepot_explosion@2x.webp",
+   "file@1x": "vfx/firepot_explosion@1x.webp",
+   "frame_size@2x": [
+    256,
+    256
+   ],
+   "frame_size@1x": [
+    128,
+    128
+   ],
+   "frames": 10,
+   "cols": 10,
+   "rows": 1,
+   "fps": 16,
+   "anchor@2x": [
+    128,
+    160
+   ],
+   "anchor@1x": [
+    64,
+    80
+   ],
+   "blend": "normal",
+   "loop": false,
+   "note": "fire core is bright; can be drawn additive over a normal smoke copy",
+   "additive": false
+  },
+  "death_embers_b": {
+   "file@2x": "vfx/death_embers_b@2x.webp",
+   "file@1x": "vfx/death_embers_b@1x.webp",
+   "frame_size@2x": [
+    128,
+    128
+   ],
+   "frame_size@1x": [
+    64,
+    64
+   ],
+   "frames": 8,
+   "cols": 8,
+   "rows": 1,
+   "fps": 12,
+   "anchor@2x": [
+    64,
+    70
+   ],
+   "anchor@1x": [
+    32,
+    35
+   ],
+   "blend": "additive",
+   "loop": false,
+   "note": "",
+   "additive": true
+  },
+  "death_splash_a": {
+   "file@2x": "vfx/death_splash_a@2x.webp",
+   "file@1x": "vfx/death_splash_a@1x.webp",
+   "frame_size@2x": [
+    128,
+    128
+   ],
+   "frame_size@1x": [
+    64,
+    64
+   ],
+   "frames": 8,
+   "cols": 8,
+   "rows": 1,
+   "fps": 14,
+   "anchor@2x": [
+    64,
+    70
+   ],
+   "anchor@1x": [
+    32,
+    35
+   ],
+   "blend": "normal",
+   "loop": false,
+   "note": "",
+   "additive": false
+  },
+  "chips_gold": {
+   "file@2x": "vfx/chips_gold@2x.webp",
+   "file@1x": "vfx/chips_gold@1x.webp",
+   "frame_size@2x": [
+    128,
+    128
+   ],
+   "frame_size@1x": [
+    64,
+    64
+   ],
+   "frames": 6,
+   "cols": 6,
+   "rows": 1,
+   "fps": 16,
+   "anchor@2x": [
+    64,
+    70
+   ],
+   "anchor@1x": [
+    32,
+    35
+   ],
+   "blend": "normal",
+   "loop": false,
+   "note": "",
+   "additive": false
+  },
+  "chips_wood": {
+   "file@2x": "vfx/chips_wood@2x.webp",
+   "file@1x": "vfx/chips_wood@1x.webp",
+   "frame_size@2x": [
+    128,
+    128
+   ],
+   "frame_size@1x": [
+    64,
+    64
+   ],
+   "frames": 6,
+   "cols": 6,
+   "rows": 1,
+   "fps": 16,
+   "anchor@2x": [
+    64,
+    70
+   ],
+   "anchor@1x": [
+    32,
+    35
+   ],
+   "blend": "normal",
+   "loop": false,
+   "note": "",
+   "additive": false
+  },
+  "construction_sparks": {
+   "file@2x": "vfx/construction_sparks@2x.webp",
+   "file@1x": "vfx/construction_sparks@1x.webp",
+   "frame_size@2x": [
+    128,
+    128
+   ],
+   "frame_size@1x": [
+    64,
+    64
+   ],
+   "frames": 6,
+   "cols": 6,
+   "rows": 1,
+   "fps": 18,
+   "anchor@2x": [
+    64,
+    70
+   ],
+   "anchor@1x": [
+    32,
+    35
+   ],
+   "blend": "additive",
+   "loop": false,
+   "note": "",
+   "additive": true
+  },
+  "death_dust": {
+   "file@2x": "vfx/death_dust@2x.webp",
+   "file@1x": "vfx/death_dust@1x.webp",
+   "frame_size@2x": [
+    128,
+    128
+   ],
+   "frame_size@1x": [
+    64,
+    64
+   ],
+   "frames": 8,
+   "cols": 8,
+   "rows": 1,
+   "fps": 12,
+   "anchor@2x": [
+    64,
+    89
+   ],
+   "anchor@1x": [
+    32,
+    44
+   ],
+   "blend": "normal",
+   "loop": false,
+   "note": "",
+   "additive": false
+  },
+  "construction_dust": {
+   "file@2x": "vfx/construction_dust@2x.webp",
+   "file@1x": "vfx/construction_dust@1x.webp",
+   "frame_size@2x": [
+    256,
+    192
+   ],
+   "frame_size@1x": [
+    128,
+    96
+   ],
+   "frames": 8,
+   "cols": 8,
+   "rows": 1,
+   "fps": 10,
+   "anchor@2x": [
+    128,
+    134
+   ],
+   "anchor@1x": [
+    64,
+    67
+   ],
+   "blend": "normal",
+   "loop": false,
+   "note": "",
+   "additive": false
+  },
+  "building_collapse": {
+   "file@2x": "vfx/building_collapse@2x.webp",
+   "file@1x": "vfx/building_collapse@1x.webp",
+   "frame_size@2x": [
+    512,
+    384
+   ],
+   "frame_size@1x": [
+    256,
+    192
+   ],
+   "frames": 12,
+   "cols": 12,
+   "rows": 1,
+   "fps": 12,
+   "anchor@2x": [
+    256,
+    268
+   ],
+   "anchor@1x": [
+    128,
+    134
+   ],
+   "blend": "normal",
+   "loop": false,
+   "note": "",
+   "additive": false
+  },
+  "fire_small": {
+   "file@2x": "vfx/fire_small@2x.webp",
+   "file@1x": "vfx/fire_small@1x.webp",
+   "frame_size@2x": [
+    64,
+    96
+   ],
+   "frame_size@1x": [
+    32,
     48
    ],
-   "nine_slice_margins@2x": {
-    "left": 28,
-    "top": 28,
-    "right": 28,
-    "bottom": 28
-   },
-   "nine_slice_margins@1x": {
-    "left": 14,
-    "top": 14,
-    "right": 14,
-    "bottom": 14
-   },
-   "center": "stretch",
-   "note": "center enamel is semi-transparent"
+   "frames": 8,
+   "cols": 8,
+   "rows": 1,
+   "fps": 12,
+   "anchor@2x": [
+    32,
+    86
+   ],
+   "anchor@1x": [
+    16,
+    43
+   ],
+   "blend": "additive",
+   "loop": true,
+   "note": "",
+   "additive": true
   },
-  "selection_circle": {
-   "variants": {
-    "friendly": "ui/select_friendly@2x.png",
-    "enemy": "ui/select_enemy@2x.png",
-    "neutral": "ui/select_neutral@2x.png"
-   },
-   "size@2x": [
+  "fire_medium": {
+   "file@2x": "vfx/fire_medium@2x.webp",
+   "file@1x": "vfx/fire_medium@1x.webp",
+   "frame_size@2x": [
+    128,
+    192
+   ],
+   "frame_size@1x": [
+    64,
+    96
+   ],
+   "frames": 8,
+   "cols": 8,
+   "rows": 1,
+   "fps": 12,
+   "anchor@2x": [
+    64,
+    172
+   ],
+   "anchor@1x": [
+    32,
+    86
+   ],
+   "blend": "additive",
+   "loop": true,
+   "note": "",
+   "additive": true
+  },
+  "fire_large": {
+   "file@2x": "vfx/fire_large@2x.webp",
+   "file@1x": "vfx/fire_large@1x.webp",
+   "frame_size@2x": [
+    192,
+    288
+   ],
+   "frame_size@1x": [
+    96,
+    144
+   ],
+   "frames": 8,
+   "cols": 8,
+   "rows": 1,
+   "fps": 12,
+   "anchor@2x": [
+    96,
+    259
+   ],
+   "anchor@1x": [
+    48,
+    129
+   ],
+   "blend": "additive",
+   "loop": true,
+   "note": "",
+   "additive": true
+  },
+  "smoke_loop": {
+   "file@2x": "vfx/smoke_loop@2x.webp",
+   "file@1x": "vfx/smoke_loop@1x.webp",
+   "frame_size@2x": [
+    128,
+    256
+   ],
+   "frame_size@1x": [
+    64,
+    128
+   ],
+   "frames": 8,
+   "cols": 8,
+   "rows": 1,
+   "fps": 8,
+   "anchor@2x": [
+    64,
+    240
+   ],
+   "anchor@1x": [
+    32,
+    120
+   ],
+   "blend": "normal",
+   "loop": true,
+   "note": "",
+   "additive": false
+  },
+  "skill_tide_ring": {
+   "file@2x": "vfx/skill_tide_ring@2x.webp",
+   "file@1x": "vfx/skill_tide_ring@1x.webp",
+   "frame_size@2x": [
+    512,
+    320
+   ],
+   "frame_size@1x": [
+    256,
+    160
+   ],
+   "frames": 10,
+   "cols": 10,
+   "rows": 1,
+   "fps": 14,
+   "anchor@2x": [
+    256,
+    200
+   ],
+   "anchor@1x": [
+    128,
+    100
+   ],
+   "blend": "normal",
+   "loop": false,
+   "note": "faction A signature: water ring shock, radius ~3 tiles at end; optional additive copy for glow",
+   "additive": false
+  },
+  "skill_lava_slam": {
+   "file@2x": "vfx/skill_lava_slam@2x.webp",
+   "file@1x": "vfx/skill_lava_slam@1x.webp",
+   "frame_size@2x": [
+    512,
+    512
+   ],
+   "frame_size@1x": [
+    256,
+    256
+   ],
+   "frames": 12,
+   "cols": 12,
+   "rows": 1,
+   "fps": 14,
+   "anchor@2x": [
+    256,
+    400
+   ],
+   "anchor@1x": [
+    128,
+    200
+   ],
+   "blend": "additive",
+   "loop": false,
+   "note": "faction B signature: ground cracks + fire pillar",
+   "additive": true
+  },
+  "select_pulse": {
+   "file@2x": "vfx/select_pulse@2x.webp",
+   "file@1x": "vfx/select_pulse@1x.webp",
+   "frame_size@2x": [
+    192,
+    96
+   ],
+   "frame_size@1x": [
+    96,
+    48
+   ],
+   "frames": 8,
+   "cols": 8,
+   "rows": 1,
+   "fps": 10,
+   "anchor@2x": [
+    96,
+    48
+   ],
+   "anchor@1x": [
+    48,
+    24
+   ],
+   "blend": "additive",
+   "loop": true,
+   "note": "",
+   "additive": true
+  },
+  "rally_flag": {
+   "file@2x": "vfx/rally_flag@2x.webp",
+   "file@1x": "vfx/rally_flag@1x.webp",
+   "frame_size@2x": [
+    128,
+    192
+   ],
+   "frame_size@1x": [
+    64,
+    96
+   ],
+   "frames": 8,
+   "cols": 8,
+   "rows": 1,
+   "fps": 10,
+   "anchor@2x": [
+    45,
+    181
+   ],
+   "anchor@1x": [
+    22,
+    90
+   ],
+   "blend": "normal",
+   "loop": true,
+   "note": "",
+   "additive": false
+  },
+  "shadow_unit": {
+   "file@2x": "vfx/shadow_unit@2x.webp",
+   "file@1x": "vfx/shadow_unit@1x.webp",
+   "frame_size@2x": [
     128,
     64
    ],
-   "size@1x": [
-    64,
-    32
-   ],
+   "frames": 1,
    "anchor@2x": [
     64,
     32
    ],
-   "anchor@1x": [
-    32,
-    16
-   ],
-   "usage": "draw under the unit; anchor = unit foot anchor; scale x1.5 for 2x2 buildings, x2.2 for 3x3"
-  },
-  "health_bar": {
-   "frame@2x": "ui/healthbar_frame@2x.png",
-   "frame_size@2x": [
-    112,
-    20
-   ],
+   "blend": "normal (multiply also fine)",
+   "note": "draw on shadow layer under sprites; anchor = sprite anchor",
    "frame_size@1x": [
-    56,
-    10
+    64,
+    32
    ],
-   "fill_rect_in_frame@2x": [
-    6,
-    6,
-    100,
-    8
+   "anchor@1x": [
+    32.0,
+    16.0
    ],
-   "fill_rect_in_frame@1x": [
-    3,
-    3,
-    50,
-    4
-   ],
-   "fills": {
-    "green": "ui/healthbar_fill_green@2x.png",
-    "yellow": "ui/healthbar_fill_yellow@2x.png",
-    "red": "ui/healthbar_fill_red@2x.png"
-   },
-   "fill_size@2x": [
-    100,
-    8
-   ],
-   "thresholds": "green >60%, yellow 30-60%, red <30%; scale fill width by hp ratio (crop, don't squash)",
-   "position": "centered above unit, ~8px above sprite top"
+   "cols": 1,
+   "rows": 1,
+   "additive": false
   },
-  "minimap_frame": {
-   "file@2x": "ui/minimap_frame@2x.png",
-   "size@2x": [
-    360,
-    360
+  "shadow_unit_large": {
+   "file@2x": "vfx/shadow_unit_large@2x.webp",
+   "file@1x": "vfx/shadow_unit_large@1x.webp",
+   "frame_size@2x": [
+    160,
+    80
    ],
-   "size@1x": [
-    180,
-    180
+   "frames": 1,
+   "anchor@2x": [
+    80,
+    40
    ],
-   "map_window@2x": [
-    24,
-    24,
-    312,
-    312
+   "blend": "normal (multiply also fine)",
+   "note": "draw on shadow layer under sprites; anchor = sprite anchor",
+   "frame_size@1x": [
+    80,
+    40
    ],
-   "map_window@1x": [
-    12,
-    12,
-    156,
-    156
-   ]
+   "anchor@1x": [
+    40.0,
+    20.0
+   ],
+   "cols": 1,
+   "rows": 1,
+   "additive": false
   },
-  "icons": {
-   "gold": {
-    "64": "ui/icon_gold_64.png",
-    "128": "ui/icon_gold_128.png",
-    "anchor": "center"
-   },
-   "wood": {
-    "64": "ui/icon_wood_64.png",
-    "128": "ui/icon_wood_128.png",
-    "anchor": "center"
-   },
-   "population": {
-    "64": "ui/icon_population_64.png",
-    "128": "ui/icon_population_128.png",
-    "anchor": "center"
-   },
-   "sheet_128": {
-    "file": "ui/icons_sheet_128.png",
-    "cols": 3,
-    "frame": [
-     128,
-     128
-    ],
-    "order": [
-     "gold",
-     "wood",
-     "population"
-    ]
-   }
+  "shadow_building_2x2": {
+   "file@2x": "vfx/shadow_building_2x2@2x.webp",
+   "file@1x": "vfx/shadow_building_2x2@1x.webp",
+   "frame_size@2x": [
+    640,
+    320
+   ],
+   "frames": 1,
+   "anchor@2x": [
+    320,
+    160
+   ],
+   "blend": "normal (multiply also fine)",
+   "note": "draw on shadow layer under sprites; anchor = sprite anchor",
+   "frame_size@1x": [
+    320,
+    160
+   ],
+   "anchor@1x": [
+    160.0,
+    80.0
+   ],
+   "cols": 1,
+   "rows": 1,
+   "additive": false
+  },
+  "shadow_building_3x3": {
+   "file@2x": "vfx/shadow_building_3x3@2x.webp",
+   "file@1x": "vfx/shadow_building_3x3@1x.webp",
+   "frame_size@2x": [
+    896,
+    448
+   ],
+   "frames": 1,
+   "anchor@2x": [
+    448,
+    224
+   ],
+   "blend": "normal (multiply also fine)",
+   "note": "draw on shadow layer under sprites; anchor = sprite anchor",
+   "frame_size@1x": [
+    448,
+    224
+   ],
+   "anchor@1x": [
+    224.0,
+    112.0
+   ],
+   "cols": 1,
+   "rows": 1,
+   "additive": false
+  },
+  "shadow_tree": {
+   "file@2x": "vfx/shadow_tree@2x.webp",
+   "frame_size@2x": [
+    256,
+    128
+   ],
+   "frames": 1,
+   "anchor@2x": [
+    128,
+    72
+   ],
+   "blend": "normal",
+   "note": "cast toward lower-right; anchor = trunk base",
+   "file@1x": "vfx/shadow_tree@1x.webp",
+   "frame_size@1x": [
+    128,
+    64
+   ],
+   "anchor@1x": [
+    64.0,
+    36.0
+   ],
+   "cols": 1,
+   "rows": 1,
+   "additive": false
   }
  },
  "keyart": {
-  "keyart/keyart_1920x1080.png": {
-   "size": [
-    1920,
-    1080
-   ],
-   "title": "潮炉之战"
-  },
-  "keyart/keyart_1920x1080_notitle.png": {
-   "size": [
-    1920,
-    1080
-   ]
-  },
-  "keyart/keyart_1080x1920.png": {
-   "size": [
-    1080,
-    1920
-   ],
-   "title": "潮炉之战"
-  },
-  "keyart/keyart_1080x1920_notitle.png": {
-   "size": [
-    1080,
-    1920
-   ]
-  }
- },
- "fx": {
-  "note": "Optional effect sheets. Leave file@2x empty to keep procedural canvas FX. Drop PNGs under assets/fx/ and fill the paths; frame size, cols, rows, anchor and fps then drive the sprite. Missing files fall back to procedural sparks.",
-  "spark": { "file@2x": "", "file@1x": "", "frame@2x": [32, 32], "frame@1x": [16, 16], "anchor@1x": [8, 8], "cols": 4, "rows": 1, "fps": 12 },
-  "chip": { "file@2x": "", "file@1x": "", "frame@2x": [32, 32], "frame@1x": [16, 16], "anchor@1x": [8, 8], "cols": 4, "rows": 1, "fps": 12 },
-  "dust": { "file@2x": "", "file@1x": "", "frame@2x": [32, 32], "frame@1x": [16, 16], "anchor@1x": [8, 8], "cols": 4, "rows": 1, "fps": 10 },
-  "smoke": { "file@2x": "", "file@1x": "", "frame@2x": [64, 64], "frame@1x": [32, 32], "anchor@1x": [16, 16], "cols": 4, "rows": 1, "fps": 8 },
-  "fire": { "file@2x": "", "file@1x": "", "frame@2x": [64, 64], "frame@1x": [32, 32], "anchor@1x": [16, 28], "cols": 4, "rows": 1, "fps": 10 },
-  "trail": { "file@2x": "", "file@1x": "", "frame@2x": [32, 16], "frame@1x": [16, 8], "anchor@1x": [8, 4], "cols": 1, "rows": 1, "fps": 1 },
-  "glow": { "file@2x": "", "file@1x": "", "frame@2x": [64, 64], "frame@1x": [32, 32], "anchor@1x": [16, 16], "cols": 1, "rows": 1, "fps": 1 },
-  "hit": { "file@2x": "", "file@1x": "", "frame@2x": [64, 64], "frame@1x": [32, 32], "anchor@1x": [16, 16], "cols": 4, "rows": 1, "fps": 16 }
- },
- "landscape_skin": {
-  "note": "Optional landscape HUD skins. Empty paths keep the current enamel buttons. button_normal uses the same 9-slice as ui.button when a file is set.",
-  "button_normal": { "file@2x": "", "file@1x": "", "size@2x": [96, 96], "size@1x": [48, 48], "anchor@1x": [24, 24], "cols": 1, "rows": 1 },
-  "button_pressed": { "file@2x": "", "file@1x": "", "size@2x": [96, 96], "size@1x": [48, 48], "anchor@1x": [24, 24], "cols": 1, "rows": 1 },
-  "button_disabled": { "file@2x": "", "file@1x": "", "size@2x": [96, 96], "size@1x": [48, 48], "anchor@1x": [24, 24], "cols": 1, "rows": 1 },
-  "panel": { "file@2x": "", "file@1x": "", "size@2x": [256, 128], "size@1x": [128, 64], "anchor@1x": [0, 0], "cols": 1, "rows": 1 },
-  "minimap_frame": { "file@2x": "", "file@1x": "", "size@2x": [360, 360], "size@1x": [180, 180], "anchor@1x": [0, 0], "cols": 1, "rows": 1 }
- },
- "preview": [
-  "preview/overview.png",
-  "preview/scene_mock.png",
-  "preview/scene_mock_phone_390x844.png",
-  "preview/selfcheck_edges.png",
-  "preview/selfcheck.json"
- ]
+  "landscape": "keyart/keyart_1920x1080.webp"
+ }
 }

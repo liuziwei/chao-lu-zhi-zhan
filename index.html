@@ -28,92 +28,59 @@
   #app { position: relative; width: 100%; height: 100%; }
   #stage { position: absolute; inset: 0; }
   #game { display: block; width: 100%; height: 100%; touch-action: none; }
-  #topbar {
-    position: absolute;
-    top: calc(8px + env(safe-area-inset-top));
-    left: calc(8px + env(safe-area-inset-left));
-    right: calc(8px + env(safe-area-inset-right));
-    min-height: 44px;
-    display: flex; align-items: center; gap: 8px;
-    padding: 4px 8px;
-    background: linear-gradient(180deg, rgba(42, 32, 20, 0.94), rgba(16, 14, 12, 0.9));
-    border: 2px solid var(--gold);
-    border-radius: 12px;
-    z-index: 3;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.35);
-    pointer-events: none;
+  /* HUD: designer layout in 844x390 logical px, placed by UI.layout() with --s. */
+  #hud { position: absolute; inset: 0; z-index: 3; pointer-events: none; --s: 1; }
+  #hud > * { position: absolute; pointer-events: auto; }
+  .ns-panel {
+    border-style: solid; border-color: transparent;
+    border-width: calc(var(--s) * 18px);
+    border-image: var(--panel) var(--panel-slice) fill / calc(var(--s) * 18px) stretch;
+    background: transparent;
   }
-  .res-cluster, .chrome-btns { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
-  .res { display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 15px; min-width: 0; min-height: 44px; }
-  .res img { width: 22px; height: 22px; }
-  .spacer { flex: 1; pointer-events: none; }
-  #topbar button, .textbtn {
-    min-width: 44px; min-height: 44px;
-    border: 1px solid var(--gold);
-    background: #1a3c44;
-    color: var(--ink);
-    border-radius: 8px;
-    font: inherit; font-size: 14px; font-weight: 700;
-    pointer-events: auto;
+  .ns-round {
+    border-style: solid; border-color: transparent;
+    border-width: calc(var(--s) * 19px);
+    border-image: var(--round) var(--round-slice) fill / calc(var(--s) * 19px) stretch;
+    background: transparent; padding: 0;
+    color: var(--gold); font: 800 calc(var(--s) * 16px) / 1 serif;
+    display: flex; align-items: center; justify-content: center;
   }
-  #dock {
-    position: absolute;
-    left: calc(8px + env(safe-area-inset-left));
-    right: calc(8px + env(safe-area-inset-right));
-    bottom: calc(8px + env(safe-area-inset-bottom));
-    display: flex; align-items: flex-end; gap: 8px;
-    z-index: 3; pointer-events: none;
-  }
-  #minimap-wrap { width: 112px; height: 112px; pointer-events: auto; flex: 0 0 auto; }
-  #minimap { width: 100%; height: 100%; touch-action: none; }
-  #cmd-col { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 100%; }
-  #sel-line {
-    pointer-events: none;
-    background: rgba(8, 12, 16, 0.55);
-    border-radius: 8px;
-    padding: 3px 8px;
-    font-size: 13px;
-    text-shadow: 0 1px 2px #000;
-  }
-  #cmds {
-    pointer-events: auto;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(76px, 96px));
-    gap: 6px;
-  }
+  .ns-round:active { border-image-source: var(--round-pressed); }
+  #resbar { display: flex; align-items: center; justify-content: space-around; border-width: calc(var(--s) * 10px) calc(var(--s) * 14px); }
+  .res { display: flex; align-items: center; gap: calc(var(--s) * 5px); font-weight: 800; font-size: calc(var(--s) * 16px); text-shadow: 0 1px 2px #000; }
+  .res img { width: calc(var(--s) * 26px); height: calc(var(--s) * 26px); }
+  #minimap-wrap { border-width: calc(var(--s) * 8px); }
+  #minimap { display: block; width: 100%; height: 100%; touch-action: none; }
+  #info { display: flex; gap: calc(var(--s) * 8px); border-width: calc(var(--s) * 8px); pointer-events: none; }
+  #portrait-box { width: calc(var(--s) * 80px); height: calc(var(--s) * 80px); flex: 0 0 auto; border-radius: calc(var(--s) * 6px); background: rgba(0,0,0,0.25); }
+  #portrait { width: 100%; height: 100%; }
+  #info-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--s) * 5px); }
+  #sel-line { font-size: calc(var(--s) * 15px); font-weight: 800; color: #f6e7c0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px #000; }
+  #info-hp { height: calc(var(--s) * 8px); background: rgba(0,0,0,0.5); border: 1px solid #8a6a32; border-radius: 4px; overflow: hidden; }
+  #info-hp i { display: block; height: 100%; width: 0; background: linear-gradient(#9be07a, #4f9a3e); }
+  #info-sub { font-size: calc(var(--s) * 12px); color: #9fdcd0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #cmds { pointer-events: auto; }
   .cmd {
-    min-height: 48px;
-    min-width: 44px;
-    padding: 4px 6px 6px;
-    color: var(--ink);
-    font: inherit;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 1px;
-    background: linear-gradient(#1a4e58, #0e2c34);
-    border: 2px solid var(--gold);
-    border-radius: 8px;
+    position: absolute; padding: 0; color: var(--ink); font: inherit;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    border-style: solid; border-color: transparent;
+    border-width: calc(var(--s) * 16px);
+    border-image: var(--btn) var(--btn-slice) fill / calc(var(--s) * 16px) stretch;
+    background: transparent;
   }
-  body.has-ui.has-ls-skin .cmd {
-    border-image-source: var(--ls-button);
-  }
-  body.has-ui .cmd {
-    border: 12px solid transparent;
-    border-radius: 0;
-    background: rgba(12, 32, 40, 0.35);
-    border-image: url("assets/ui/button_normal@2x.png") 28 fill / 12px / 0 stretch;
-  }
-  body.has-ui .cmd:active, body.has-ui .cmd.on {
-    border-image-source: url("assets/ui/button_pressed@2x.png");
-  }
-  body.has-ui .cmd:disabled {
-    border-image-source: url("assets/ui/button_disabled@2x.png");
-    color: #b7aa96;
-  }
-  .cmd b { font-size: 15px; line-height: 1.15; }
-  .cmd small { font-size: 10px; color: #e6d7b0; font-weight: 600; }
-  .cmd:disabled { opacity: 0.72; }
+  .cmd img { width: calc(var(--s) * 34px); height: calc(var(--s) * 34px); margin: calc(var(--s) * -12px) 0 calc(var(--s) * -2px); pointer-events: none; }
+  .cmd b { font-size: calc(var(--s) * 11px); line-height: 1; white-space: nowrap; text-shadow: 0 1px 2px #000; margin-bottom: calc(var(--s) * -10px); }
+  .cmd small { position: absolute; right: calc(var(--s) * -12px); top: calc(var(--s) * -13px); font-size: calc(var(--s) * 9px); color: #ffe7a0; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+  .cmd:active, .cmd.on { border-image-source: var(--btn-pressed); }
+  .cmd:disabled { border-image-source: var(--btn-disabled); color: #b7aa96; }
+  .cmd:disabled img { opacity: 0.5; }
+  #tooltip { pointer-events: none; border-width: calc(var(--s) * 12px); color: var(--ink); }
+  #tooltip[hidden] { display: none; }
+  #tooltip b { display: block; font-size: calc(var(--s) * 15px); color: #f2d48a; }
+  #tooltip p { margin: calc(var(--s) * 4px) 0 0; font-size: calc(var(--s) * 12px); line-height: 1.4; }
+  body.is-portrait #hud { visibility: hidden; }
   #toast {
-    position: absolute; left: 50%; top: 64px; transform: translateX(-50%);
+    position: absolute; left: 50%; top: calc(56px + env(safe-area-inset-top)); transform: translateX(-50%);
     background: rgba(20, 16, 12, 0.88); color: var(--ink);
     border: 1px solid var(--gold); border-radius: 10px;
     padding: 8px 12px; z-index: 4; pointer-events: none; font-size: 14px;
@@ -121,7 +88,7 @@
   #fps {
     position: absolute;
     left: calc(10px + env(safe-area-inset-left));
-    top: calc(58px + env(safe-area-inset-top));
+    top: calc(56px + env(safe-area-inset-top));
     z-index: 4;
     background: rgba(0,0,0,0.55); padding: 2px 6px; border-radius: 6px; font-size: 12px;
     pointer-events: none;
@@ -187,91 +154,33 @@
   .load-ui p { margin: 8px 0 0; text-align: center; text-shadow: 0 2px 6px #000; }
   .bar { height: 10px; background: rgba(0,0,0,0.45); border: 1px solid var(--gold); border-radius: 99px; overflow: hidden; }
   #load-fill { height: 100%; width: 0; background: linear-gradient(90deg, #2a8f96, #f0d78a); }
-  /* Phone / small-tablet landscape: HUD hugs the edges so the map stays open. */
-  @media (orientation: landscape) {
-    #topbar {
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      padding: 0;
-      min-height: 0;
-      gap: 8px;
-    }
-    .res-cluster {
-      min-height: 44px;
-      padding: 0 8px;
-      background: linear-gradient(180deg, rgba(42, 32, 20, 0.94), rgba(16, 14, 12, 0.9));
-      border: 2px solid var(--gold);
-      border-radius: 12px;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
-    }
-    .chrome-btns { margin-left: auto; gap: 6px; }
-    #dock {
-      top: auto;
-      width: auto;
-      align-items: flex-end;
-    }
-    #minimap-wrap { width: 96px; height: 96px; }
-    #cmd-col {
-      margin-left: auto;
-      align-items: flex-end;
-      max-height: 46vh;
-      max-width: min(42vw, 320px);
-      overflow: auto;
-      touch-action: pan-y;
-    }
-    #sel-line { font-size: 12px; max-width: 100%; }
-    #cmds { grid-template-columns: repeat(3, minmax(64px, 86px)); gap: 4px; }
-    .cmd { min-height: 44px; min-width: 44px; padding: 2px 4px 3px; }
-    .cmd b { font-size: 14px; }
-    .cmd small { font-size: 10px; }
-    #toast { top: calc(56px + env(safe-area-inset-top)); }
-    #fps { top: calc(56px + env(safe-area-inset-top)); }
-  }
-  @media (orientation: landscape) and (max-height: 420px) {
-    #minimap-wrap { width: 76px; height: 76px; }
-    .res { font-size: 13px; min-height: 44px; }
-    .res img { width: 18px; height: 18px; }
-    #topbar button { min-height: 44px; padding: 0 8px; }
-    #cmds { grid-template-columns: repeat(3, minmax(56px, 76px)); }
-    .cmd b { font-size: 13px; }
-    #sel-line { display: none; }
-  }
-  @media (orientation: landscape) and (min-width: 900px) and (min-height: 430px) {
-    #minimap-wrap { width: 112px; height: 112px; }
-    #cmds { grid-template-columns: repeat(3, minmax(72px, 100px)); }
-    #sel-line { display: block; }
-  }
-  @media (orientation: portrait) and (max-width: 520px) {
-    #cmds { grid-template-columns: repeat(3, minmax(68px, 1fr)); }
-    .cmd b { font-size: 14px; }
-  }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="stage"><canvas id="game"></canvas></div>
-  <header id="topbar">
-    <div class="res-cluster">
-      <div class="res"><img id="icon-gold" alt="" src="assets/ui/icon_gold_64.png" width="22" height="22"><span id="n-gold">0</span></div>
-      <div class="res"><img id="icon-wood" alt="" src="assets/ui/icon_wood_64.png" width="22" height="22"><span id="n-wood">0</span></div>
-      <div class="res"><img id="icon-pop" alt="" src="assets/ui/icon_population_64.png" width="22" height="22"><span id="n-pop">0/0</span></div>
+  <div id="hud">
+    <div id="resbar" class="ns-panel">
+      <div class="res"><img alt="" src="assets/ui/icons/res_gold_64.webp"><span id="n-gold">0</span></div>
+      <div class="res"><img alt="" src="assets/ui/icons/res_wood_64.webp"><span id="n-wood">0</span></div>
+      <div class="res"><img alt="" src="assets/ui/icons/res_population_64.webp"><span id="n-pop">0/0</span></div>
     </div>
-    <div class="spacer"></div>
-    <div class="chrome-btns">
-      <button id="btn-pause" type="button">暂停</button>
-      <button id="btn-help" type="button">帮助</button>
+    <button id="btn-pause" class="ns-round" type="button" aria-label="暂停">II</button>
+    <button id="btn-help" class="ns-round" type="button" aria-label="菜单">≡</button>
+    <div id="minimap-wrap" class="ns-panel"><canvas id="minimap" width="180" height="180"></canvas></div>
+    <div id="info" class="ns-panel">
+      <div id="portrait-box"><img id="portrait" alt="" hidden></div>
+      <div id="info-text">
+        <div id="sel-line">点选劳工、建筑或部队</div>
+        <div id="info-hp"><i id="info-hp-fill"></i></div>
+        <div id="info-sub"></div>
+      </div>
     </div>
-  </header>
+    <div id="cmds"></div>
+    <div id="tooltip" class="ns-panel" hidden><b id="tip-title"></b><p id="tip-body"></p></div>
+  </div>
   <div id="toast" hidden></div>
   <div id="fps" hidden>0 FPS</div>
-  <footer id="dock">
-    <div id="minimap-wrap"><canvas id="minimap" width="180" height="180"></canvas></div>
-    <div id="cmd-col">
-      <div id="sel-line">点选劳工、建筑或部队</div>
-      <div id="cmds"></div>
-    </div>
-  </footer>
 
   <div id="help" class="overlay" hidden>
     <div class="card">
@@ -347,8 +256,5 @@
 <script src="js/input.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
-<script>
-  document.body.classList.add('has-ui');
-</script>
 </body>
 </html>

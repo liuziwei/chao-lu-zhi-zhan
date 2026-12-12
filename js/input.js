@@ -293,7 +293,7 @@
     var r = state.minimap.getBoundingClientRect();
     var x = (e.clientX - r.left) * (state.minimap.width / r.width);
     var y = (e.clientY - r.top) * (state.minimap.height / r.height);
-    var win = { x: 12, y: 12, w: 156, h: 156 };
+    var win = { x: 0, y: 0, w: 180, h: 180 };
     var u = (x - win.x) / win.w;
     var v = (y - win.y) / win.h;
     if (u < 0 || v < 0 || u > 1 || v > 1 || !state.terrain) return;

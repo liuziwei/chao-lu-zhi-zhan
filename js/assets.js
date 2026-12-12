@@ -421,14 +421,14 @@
     if (id.indexOf('unit.') === 0) {
       var parts = id.split('.');
       var who = parts[1].split('_');
-      var frames = { idle: 4, walk: 6, attack: 6, death: 6 }[parts[2]] || 4;
+      var frames = { idle: 6, walk: 8, attack: 8, death: 8 }[parts[2]] || 8;
       return procUnit(who[0], who[1], parts[2], frames);
     }
     if (id.indexOf('building.') === 0) {
       var bk = id.slice('building.'.length).split('_');
       return procBuilding(bk[0], bk[1]);
     }
-    if (id === 'prop.trees') return procTrees();
+    if (id.indexOf('tree.') === 0) return procTrees();
     if (id === 'prop.goldmine') return procMine();
     if (id.indexOf('ui.button') === 0) return procUI('button');
     if (id.indexOf('ui.select') === 0) return procUI('select');
@@ -446,113 +446,147 @@
     return procedural(id);
   }
 
+  /* v2 manifest (WebP). World sprites pick @1x or @2x from the effective
+     pixel density (backing-store DPR x camera zoom); HUD art is DOM/CSS. */
   async function load(manifest, opts, onProgress) {
     var force = opts.forceProc;
-    var scale = opts.entityScale || 1;
+    var worldScale = opts.entityScale || 1;
     var art = {};
     var fallbacks = [];
-    var jobs = [];
+    var report = { v2: [], fallback: [] };
+    var core = [];
+    var late = [];
 
-    function add(id, primary2x, frame2, frame1, anchor1, cols, rows, prefer, meta) {
-      jobs.push({
-        id: id, primary2x: primary2x, frame2: frame2, frame1: frame1, anchor1: anchor1,
-        cols: cols, rows: rows, prefer: prefer, meta: meta || null
-      });
+    function job(list, id, f2, f1, frame2, frame1, anchor1, cols, rows, meta, noProc) {
+      list.push({ id: id, f2: f2, f1: f1, frame2: frame2, frame1: frame1, anchor1: anchor1,
+        cols: cols || 1, rows: rows || 1, meta: meta || null, noProc: !!noProc });
     }
+    function half(v) { return [v[0] / 2, v[1] / 2]; }
 
-    var tiles = manifest.terrain.tiles;
-    Object.keys(tiles).forEach(function (name) {
-      var t = tiles[name];
-      add('terrain.' + name, t['file@2x'], t['size@2x'], t['size@1x'], [64, 32], 1, 1, 1);
+    var T = manifest.terrain;
+    Object.keys(T.tiles).forEach(function (name) {
+      var t = T.tiles[name];
+      job(core, 'terrain.' + name, t['file@2x'], t['file@1x'], t['size@2x'], t['size@1x'], [64, 32], 1, 1);
     });
-
-    var trees = manifest.props.trees;
-    add('prop.trees', trees['sheet@2x'], trees['frame_size@2x'], trees['frame_size@1x'], trees['anchor@1x'], trees.cols, trees.rows, scale);
-    var mine = manifest.props.goldmine;
-    add('prop.goldmine', mine['sheet@2x'], mine['frame_size@2x'], mine['frame_size@1x'], mine['anchor@1x'], mine.cols, mine.rows, scale);
-
+    var wa = T.water_anim;
+    job(core, 'terrain.water_anim', wa['file@2x'], wa['file@1x'], wa['frame_size@2x'], half(wa['frame_size@2x']), [64, 32], wa.cols || wa.frames, 1, { fps: wa.fps });
+    Object.keys(T.shore_foam.files).forEach(function (k) {
+      var f = T.shore_foam.files[k];
+      job(late, 'terrain.foam_' + k, f['file@2x'], f['file@1x'], T.shore_foam['frame_size@2x'], T.shore_foam['frame_size@1x'], [64, 32], T.shore_foam.frames, 1, { fps: T.shore_foam.fps }, true);
+    });
+    Object.keys(T.decals).forEach(function (name) {
+      var d = T.decals[name];
+      job(core, 'decal.' + name, d['file@2x'], d['file@1x'], d['size@2x'], half(d['size@2x']), half(d['anchor@2x']), 1, 1, { ground: d.ground }, true);
+    });
+    Object.keys(T.trees).forEach(function (name) {
+      var t = T.trees[name];
+      job(core, 'tree.' + name + '.sway', t['sway@2x'], t['sway@1x'], t['frame_size@2x'], t['frame_size@1x'], t['anchor@1x'], t.sway.frames, 1, { fps: t.sway.fps });
+      job(core, 'tree.' + name + '.fell', t['fell@2x'], t['fell@1x'], t['frame_size@2x'], t['frame_size@1x'], t['anchor@1x'], t.fell.frames, 1, { fps: t.fell.fps });
+    });
+    var gm = T.goldmine;
+    job(core, 'prop.goldmine', gm['sheet@2x'], gm['sheet@1x'], gm['frame_size@2x'], gm['frame_size@1x'], gm['anchor@1x'], gm.cols, gm.rows);
+    job(late, 'prop.glint', gm.glint['file@2x'], gm.glint['file@1x'], gm['frame_size@2x'], gm['frame_size@1x'], gm['anchor@1x'], gm.glint.frames, 1, { fps: gm.glint.fps, additive: true }, true);
+    Object.keys(T.ambient).forEach(function (k) {
+      var a = T.ambient[k];
+      job(late, 'ambient.' + k, a.file, a.file, [1, 1], [1, 1], [0, 0], 1, 1, { raw: true }, true);
+    });
     Object.keys(manifest.buildings).forEach(function (name) {
       var b = manifest.buildings[name];
-      add('building.' + name, b['sheet@2x'], b['frame_size@2x'], b['frame_size@1x'], b['anchor@1x'], b.cols, b.rows, scale);
+      job(core, 'building.' + name, b['sheet@2x'], b['sheet@1x'], b['frame_size@2x'], b['frame_size@1x'], b['anchor@1x'], b.cols, b.rows);
     });
-
     var items = manifest.units.items;
     Object.keys(items).forEach(function (name) {
       var u = items[name];
       Object.keys(u.animations).forEach(function (anim) {
         var a = u.animations[anim];
-        add('unit.' + name + '.' + anim, a['file@2x'], u['frame_size@2x'], u['frame_size@1x'], u['anchor@1x'], a.cols, a.rows, scale, {
-          hitFrame: a.hit_frame,
-          fps: a.fps
-        });
+        var hit = a.release_frame != null ? a.release_frame : a.hit_frame;
+        job(core, 'unit.' + name + '.' + anim, a['file@2x'], a['file@1x'], a['frame@2x'], a['frame@1x'], a['anchor@1x'], a.cols, a.rows, {
+          hitFrame: Array.isArray(hit) ? hit : hit, fps: a.fps, loop: !!a.loop
+        }, anim.indexOf('gather') === 0 || anim.indexOf('carry') === 0);
+      });
+    });
+    Object.keys(manifest.vfx).forEach(function (name) {
+      var v = manifest.vfx[name];
+      job(name.indexOf('shadow') === 0 ? core : late, 'vfx.' + name, v['file@2x'], v['file@1x'], v['frame_size@2x'], v['frame_size@1x'], v['anchor@1x'], v.cols || v.frames || 1, v.rows || 1, {
+        fps: v.fps || 10, additive: !!v.additive, loop: !!v.loop, frames: v.frames || 1
+      }, true);
+    });
+    var hb = manifest.ui.health_bar;
+    ['unit', 'building'].forEach(function (k) {
+      var h = hb[k];
+      ['frame', 'green', 'yellow', 'red', 'chip'].forEach(function (part) {
+        job(core, 'ui.hb.' + k + '.' + part, h[part]['@2x'], h[part]['@1x'], [1, 1], [1, 1], [0, 0], 1, 1, { raw: true, size: h['size@1x'], fill: h['fill_rect@1x'] }, true);
       });
     });
 
-    var ui = manifest.ui;
-    ['normal', 'pressed', 'disabled'].forEach(function (st) {
-      add('ui.button.' + st, ui.button.states[st]['file@2x'], ui.button['size@2x'], ui.button['size@1x'], [ui.button['size@1x'][0] / 2, ui.button['size@1x'][1] / 2], 1, 1, scale);
-    });
-    Object.keys(ui.selection_circle.variants).forEach(function (v) {
-      add('ui.select.' + v, ui.selection_circle.variants[v], ui.selection_circle['size@2x'], ui.selection_circle['size@1x'], ui.selection_circle['anchor@1x'], 1, 1, scale);
-    });
-    add('ui.hp.frame', ui.health_bar['frame@2x'], ui.health_bar['frame_size@2x'], ui.health_bar['frame_size@1x'], [0, 0], 1, 1, scale);
-    Object.keys(ui.health_bar.fills).forEach(function (c) {
-      add('ui.hp.' + c, ui.health_bar.fills[c], ui.health_bar['fill_size@2x'], [ui.health_bar['fill_rect_in_frame@1x'][2], ui.health_bar['fill_rect_in_frame@1x'][3]], [0, 0], 1, 1, scale);
-    });
-    add('ui.minimap', ui.minimap_frame['file@2x'], ui.minimap_frame['size@2x'], ui.minimap_frame['size@1x'], [0, 0], 1, 1, scale);
-    add('ui.icon.gold', 'ui/icon_gold_64.png', [64, 64], [64, 64], [32, 32], 1, 1, 1);
-    add('ui.icon.wood', 'ui/icon_wood_64.png', [64, 64], [64, 64], [32, 32], 1, 1, 1);
-    add('ui.icon.population', 'ui/icon_population_64.png', [64, 64], [64, 64], [32, 32], 1, 1, 1);
-
-    function queueOptional(group, prefix) {
-      if (!group || typeof group !== 'object') return;
-      Object.keys(group).forEach(function (name) {
-        var fx = group[name];
-        if (!fx || typeof fx !== 'object' || !fx['file@2x']) return;
-        add(prefix + name, fx['file@2x'], fx['frame@2x'] || fx['size@2x'] || [32, 32], fx['frame@1x'] || fx['size@1x'] || [16, 16], fx['anchor@1x'] || [8, 8], fx.cols || 1, fx.rows || 1, scale, { fps: fx.fps, hitFrame: fx.hit_frame });
-      });
-    }
-    queueOptional(manifest.fx, 'fx.');
-    queueOptional(manifest.landscape_skin, 'ui.landscape.');
-
+    var total = core.length + late.length;
     var done = 0;
-    for (var i = 0; i < jobs.length; i++) {
-      var job = jobs[i];
+    async function run(j) {
       var loaded = null;
-      if (!force) loaded = await loadScaled(job.primary2x, job.prefer || scale);
-      art[job.id] = adopt(job.id, loaded, job.frame2, job.frame1, job.anchor1, job.cols, job.rows, fallbacks);
-      if (loaded && loaded.rel) art[job.id].rel = loaded.rel;
-      if (job.meta) {
-        if (job.meta.hitFrame != null) art[job.id].hitFrame = job.meta.hitFrame;
-        if (job.meta.fps) art[job.id].fps = job.meta.fps;
+      if (!force) {
+        var order = worldScale === 2 ? [[j.f2, 2], [j.f1, 1]] : [[j.f1, 1], [j.f2, 2]];
+        for (var i = 0; i < order.length && !loaded; i++) {
+          if (!order[i][0]) continue;
+          var img = await loadImage('assets/' + order[i][0]);
+          if (img) loaded = { img: img, scale: order[i][1], rel: order[i][0] };
+        }
       }
+      var rec;
+      if (loaded && j.meta && j.meta.raw) {
+        rec = { img: loaded.img, source: 'file', scale: loaded.scale, rel: loaded.rel };
+      } else if (loaded) {
+        rec = makeRecord(loaded.img, 'file', loaded.scale, j.frame2, j.frame1, j.anchor1, j.cols, j.rows);
+        rec.rel = loaded.rel;
+      } else if (j.noProc) {
+        rec = null;
+        fallbacks.push(j.id);
+      } else {
+        rec = adopt(j.id, null, j.frame2, j.frame1, j.anchor1, j.cols, j.rows, fallbacks);
+      }
+      if (rec && j.meta) {
+        if (j.meta.hitFrame != null) rec.hitFrame = j.meta.hitFrame;
+        if (j.meta.fps) rec.fps = j.meta.fps;
+        if (j.meta.loop != null) rec.loop = j.meta.loop;
+        rec.additive = !!j.meta.additive;
+        if (j.meta.frames) rec.frames = j.meta.frames;
+        if (j.meta.ground != null) rec.ground = j.meta.ground;
+        if (j.meta.size) { rec.size = j.meta.size; rec.fill = j.meta.fill; }
+      }
+      if (rec) art[j.id] = rec;
+      (rec && rec.source === 'file' ? report.v2 : report.fallback).push(j.id);
       done++;
-      if (onProgress) onProgress(done / jobs.length, job.id);
-      if (i % 4 === 3) await new Promise(function (r) { setTimeout(r, 0); });
+      if (onProgress) onProgress(done / total, j.id);
     }
-
-    var skin = art['ui.landscape.button_normal'];
-    if (skin && skin.source === 'file' && skin.rel && typeof document !== 'undefined') {
-      document.documentElement.style.setProperty('--ls-button', 'url("assets/' + skin.rel + '")');
-      document.body.classList.add('has-ls-skin');
+    async function pool(list, width) {
+      var next = 0;
+      async function worker() {
+        while (next < list.length) await run(list[next++]);
+      }
+      var ws = [];
+      for (var i = 0; i < width; i++) ws.push(worker());
+      await Promise.all(ws);
     }
+    await pool(core, 8);
+    /* Late art (foam, glint, VFX sheets, ambient) streams in after the match starts;
+       the renderer and procedural particles cover until each sheet lands. */
+    var latePromise = pool(late, 4);
 
-    var fileCount = 0;
-    Object.keys(art).forEach(function (k) { if (art[k].source === 'file') fileCount++; });
+    var fileCount = report.v2.length;
     return {
       art: art,
       fallbacks: fallbacks,
+      report: report,
+      late: latePromise,
       mode: fileCount === 0 ? 'procedural' : (fallbacks.length ? 'mixed' : 'files'),
       fileCount: fileCount,
-      entityScale: scale
+      entityScale: worldScale
     };
   }
 
   async function loadKeyart(forceProc) {
     if (forceProc) return { portrait: null, landscape: null };
-    var p = await loadImage('assets/keyart/keyart_1080x1920.png');
-    var l = await loadImage('assets/keyart/keyart_1920x1080.png');
-    return { portrait: p, landscape: l };
+    var l = await loadImage('assets/keyart/keyart_1920x1080.webp');
+    return { portrait: null, landscape: l };
   }
 
   g.Assets = { load: load, loadKeyart: loadKeyart, procedural: procedural };

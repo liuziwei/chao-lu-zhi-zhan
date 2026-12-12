@@ -383,9 +383,9 @@
         }
         var waterBits = bits(function (v) { return v === 2; });
         var dirtBits = bits(function (v) { return v === 1; });
-        var hv = hash(tx, ty) % 3;
+        var hv = hash(tx, ty) % 8;
         var img;
-        if (waterBits === 15) img = 'water_0';
+        if (waterBits === 15) img = 'water_anim';
         else if (waterBits > 0) img = 'shore_' + pad(waterBits);
         else if (dirtBits === 15) img = 'dirt_' + hv;
         else if (dirtBits > 0) img = 'grass_dirt_' + pad(dirtBits);
@@ -419,6 +419,7 @@
       e.kind = 'stump';
       e.amount = 0;
       e.stumpT = 7;
+      e.fellT = 0;
       var w = entWorld(state, e);
       burst(state, w.x, w.y - 20, 10, { color: '#6b8a3a', kind: 'leaf', speed: 50, grav: 30, life: 0.6 });
       return;
@@ -434,6 +435,8 @@
       var wu = entWorld(state, e);
       burst(state, wu.x, wu.y - 16, 10, { color: '#f4efe4', kind: 'dust', speed: 52, life: 0.55, size: 4 });
       burst(state, wu.x, wu.y - 22, 7, { color: '#e7d7a4', kind: 'spark', speed: 78, life: 0.36, size: 2 });
+      spawnVfx(state, 'death_dust', wu.x, wu.y, 1);
+      spawnVfx(state, e.fac === 'a' ? 'death_splash_a' : 'death_embers_b', wu.x, wu.y, 1);
     } else {
       if (e.blocks) { mark(state, e, -1); e.blocks = false; }
       e.remove = true;
@@ -442,13 +445,31 @@
       burst(state, wb.x, wb.y - 30, 16, { color: '#666', kind: 'smoke', speed: 30, up: -40, life: 0.8, grav: -10 });
       burst(state, wb.x, wb.y - 20, 12, { color: '#e07030', kind: 'fire', speed: 50, up: -20, life: 0.55, grav: -30 });
       state.decals.push({ x: wb.x, y: wb.y, r: 18 * e.sw, life: 999 });
+      spawnVfx(state, 'building_collapse', wb.x, wb.y, e.sw >= 3 ? 1.35 : 1, true);
       if (state.decals.length > 24) state.decals.shift();
       addShake(state, e.kind === 'main' ? 0.34 : 0.2);
       log(state, 'destroyed ' + e.fac + ' ' + e.kind + (srcFac ? ' by ' + srcFac : ''));
     }
   }
 
-  function deal(state, fac, dmg, tgt) {
+  /* Sprite VFX from manifest.vfx. The quality governor caps how many run at once;
+     must-show effects (collapse) evict the oldest instead of being dropped. */
+  var VFX_CAP = [8, 22, 44];
+  function spawnVfx(state, name, x, y, scale, must) {
+    var art = state.art && state.art['vfx.' + name];
+    if (!art) return false;
+    var list = state.vfx || (state.vfx = []);
+    var lvl = state.quality ? state.quality.level : 2;
+    var cap = VFX_CAP[Math.max(0, Math.min(2, lvl))];
+    if (list.length >= cap) {
+      if (!must) return false;
+      list.shift();
+    }
+    list.push({ n: name, x: x, y: y, t: 0, s: scale || 1 });
+    return true;
+  }
+
+  function deal(state, fac, dmg, tgt, how) {
     if (!tgt || tgt.dead || tgt.remove || tgt.kind === 'stump') return;
     var mul = (state.mods[fac] && state.mods[fac].dmg) || 1;
     var dealt = dmg * mul;
@@ -457,7 +478,14 @@
     tgt.wiggle = 0.22;
     state.stats.hits++;
     var w = entWorld(state, tgt);
-    burst(state, w.x, w.y - 18, 6, { color: fac === 'a' ? '#d7f4ff' : '#ffc56a', kind: 'spark', speed: 70, life: 0.28, grav: 20, size: 2.5 });
+    var big = tgt.cls === 'building';
+    var hx = w.x + (Math.random() - 0.5) * (big ? 50 : 10);
+    var hy = w.y - (big ? 40 + Math.random() * 40 : 26);
+    var shown = false;
+    if (how === 'firepot') shown = spawnVfx(state, 'firepot_explosion', hx, hy + 14, big ? 0.7 : 0.5);
+    else if (how === 'pierce') shown = spawnVfx(state, 'hit_pierce', hx, hy, 0.9);
+    else shown = spawnVfx(state, 'hit_spark_melee', hx, hy, 0.9);
+    burst(state, w.x, w.y - 18, shown ? 3 : 6, { color: fac === 'a' ? '#d7f4ff' : '#ffc56a', kind: 'spark', speed: 70, life: 0.28, grav: 20, size: 2.5 });
     pushFloater(state, {
       x: w.x + (Math.random() - 0.5) * 12,
       y: w.y - 30,
@@ -552,11 +580,11 @@
         state.projectiles.push({
           x: unit.tx, y: unit.ty,
           fac: unit.fac, dmg: unit.dmg,
-          targetId: tgt.id, speed: 11,
+          targetId: tgt.id, speed: 11, how: unit.fac === 'b' ? 'firepot' : 'pierce',
           dx: 0, dy: 0, life: 1.6
         });
       } else {
-        deal(state, unit.fac, unit.dmg, tgt);
+        deal(state, unit.fac, unit.dmg, tgt, 'melee');
       }
     }
     if (frame >= spec.cols) unit.swinging = false;
@@ -640,7 +668,13 @@
     unit.anim = 'attack';
     var gatherMul = (state.mods[unit.fac] && state.mods[unit.fac].gather) || 1;
     unit.gatherT += dt / (1.15 * gatherMul);
-    if (Math.random() < dt * 5) {
+    unit.chipT = (unit.chipT || 0) - dt;
+    if (unit.chipT <= 0) {
+      unit.chipT = 0.57;
+      var cw = entWorld(state, unit);
+      spawnVfx(state, order.res === 'gold' ? 'chips_gold' : 'chips_wood', (cw.x * 2 + entWorld(state, node).x) / 3, cw.y - 18, 0.8);
+    }
+    if (Math.random() < dt * 2) {
       var w = entWorld(state, node);
       burst(state, w.x, w.y - 10, 2, {
         color: order.res === 'gold' ? '#f2d56a' : '#8d5a32',
@@ -671,6 +705,12 @@
     var mul = (state.mods[unit.fac] && state.mods[unit.fac].build) || 1;
     b.progress += dt / (b.buildTime * mul);
     b.hp = Math.min(b.maxHp, b.maxHp * (0.35 + 0.65 * Math.max(0, b.progress)));
+    b.vfxT = (b.vfxT || 0) - dt;
+    if (b.vfxT <= 0) {
+      b.vfxT = 0.7;
+      var cv = entWorld(state, b);
+      spawnVfx(state, Math.random() < 0.5 ? 'construction_dust' : 'construction_sparks', cv.x + (Math.random() - 0.5) * 40 * b.sw, cv.y - 10 - Math.random() * 30, 0.8);
+    }
     if (Math.random() < dt * 5) {
       var dust = entWorld(state, b);
       burst(state, dust.x + (Math.random() - 0.5) * 24, dust.y - 8, 2, {
@@ -696,7 +736,8 @@
       var death = clipAnim(state, unit, 'death');
       unit.animT += dt;
       unit.dieT = (unit.dieT || 0) + dt;
-      if (unit.dieT > Math.max(1.05, death.cols / Math.max(1, death.fps) + 0.2)) unit.remove = true;
+      unit.deathDur = death.cols / Math.max(1, death.fps);
+      if (unit.dieT > unit.deathDur + 3.2) unit.remove = true;
       return;
     }
     var order = unit.order;
@@ -835,7 +876,7 @@
       var step = p.speed * dt;
       if (!dest && d < 0.05) { state.projectiles.splice(i, 1); continue; }
       if (d <= Math.max(0.18, step)) {
-        if (tgt && !tgt.dead && !tgt.remove) deal(state, p.fac, p.dmg, tgt);
+        if (tgt && !tgt.dead && !tgt.remove) deal(state, p.fac, p.dmg, tgt, p.how);
         state.projectiles.splice(i, 1);
         continue;
       }
@@ -868,8 +909,21 @@
         p.rot += dt * 4;
       }
     }
+    if (state.vfx) {
+      for (var v = state.vfx.length - 1; v >= 0; v--) {
+        var fx = state.vfx[v];
+        fx.t += dt;
+        var spec = state.art['vfx.' + fx.n];
+        if (!spec || fx.t * (spec.fps || 10) >= (spec.frames || spec.cols || 1)) state.vfx.splice(v, 1);
+      }
+    }
     for (var e = 0; e < state.ents.length; e++) {
       var ent = state.ents[e];
+      if (ent.kind === 'stump' && ent.fellT != null) ent.fellT += dt;
+      if (ent.hp != null && ent.maxHp) {
+        if (ent.hpChip == null || ent.hpChip < ent.hp) ent.hpChip = ent.hp;
+        else if (ent.hpChip > ent.hp) ent.hpChip = Math.max(ent.hp, ent.hpChip - ent.maxHp * dt / 0.4 * Math.max(0.25, (ent.hpChip - ent.hp) / ent.maxHp));
+      }
       if (ent.flash > 0) ent.flash = Math.max(0, ent.flash - dt * 3.4);
       if (ent.wiggle > 0) ent.wiggle = Math.max(0, ent.wiggle - dt * 1.6);
     }
@@ -1130,6 +1184,7 @@
       projectiles: [],
       floaters: [],
       decals: [],
+      vfx: [],
       particleCap: 220,
       marker: null,
       selected: new Set(),
@@ -1223,7 +1278,7 @@
       if (near) return;
       pushEnt(state, {
         fac: 'n', cls: 'resource', kind: 'tree',
-        tx: tx, ty: ty, sw: 1, sh: 1, variant: variant % 3,
+        tx: tx, ty: ty, sw: 1, sh: 1, variant: variant % 6,
         hp: 1, maxHp: 1, amount: 90, blocks: true,
         dead: false, remove: false, sight: 0, dir: 0, anim: 'idle', animT: 0
       });
@@ -1421,6 +1476,7 @@
     notify: notify,
     log: log,
     nearestNode: nearestNode,
-    updateFog: updateFog
+    updateFog: updateFog,
+    vfx: spawnVfx
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
