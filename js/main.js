@@ -146,8 +146,9 @@
     });
   }
 
-  /* Debug/test hooks exist only with ?debug (or the test params ?autotest / ?scenario / ?fps=1). */
-  var DEBUG = q.has('debug') || !!OPTS.autotest || !!OPTS.scenario || OPTS.showFps;
+  /* Debug/test hooks exist only with ?debug=1|true (or the test params ?autotest / ?scenario / ?fps=1). */
+  var DBG = (q.get('debug') || '').toLowerCase();
+  var DEBUG = DBG === '1' || DBG === 'true' || !!OPTS.autotest || !!OPTS.scenario || OPTS.showFps;
   var HOOK = { ready: false, errors: [] };
   if (DEBUG) window.__RUSH = HOOK;
   Object.assign(HOOK, {
