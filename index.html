@@ -31,7 +31,8 @@
   #topbar {
     position: absolute;
     top: calc(8px + env(safe-area-inset-top));
-    left: 8px; right: 8px;
+    left: calc(8px + env(safe-area-inset-left));
+    right: calc(8px + env(safe-area-inset-right));
     min-height: 44px;
     display: flex; align-items: center; gap: 8px;
     padding: 4px 8px;
@@ -40,21 +41,25 @@
     border-radius: 12px;
     z-index: 3;
     box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    pointer-events: none;
   }
-  .res { display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 15px; min-width: 0; }
+  .res-cluster, .chrome-btns { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+  .res { display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 15px; min-width: 0; min-height: 44px; }
   .res img { width: 22px; height: 22px; }
-  .spacer { flex: 1; }
+  .spacer { flex: 1; pointer-events: none; }
   #topbar button, .textbtn {
-    min-width: 44px; min-height: 36px;
+    min-width: 44px; min-height: 44px;
     border: 1px solid var(--gold);
     background: #1a3c44;
     color: var(--ink);
     border-radius: 8px;
     font: inherit; font-size: 14px; font-weight: 700;
+    pointer-events: auto;
   }
   #dock {
     position: absolute;
-    left: 8px; right: 8px;
+    left: calc(8px + env(safe-area-inset-left));
+    right: calc(8px + env(safe-area-inset-right));
     bottom: calc(8px + env(safe-area-inset-bottom));
     display: flex; align-items: flex-end; gap: 8px;
     z-index: 3; pointer-events: none;
@@ -77,7 +82,8 @@
     gap: 6px;
   }
   .cmd {
-    min-height: 58px;
+    min-height: 48px;
+    min-width: 44px;
     padding: 4px 6px 6px;
     color: var(--ink);
     font: inherit;
@@ -86,6 +92,9 @@
     background: linear-gradient(#1a4e58, #0e2c34);
     border: 2px solid var(--gold);
     border-radius: 8px;
+  }
+  body.has-ui.has-ls-skin .cmd {
+    border-image-source: var(--ls-button);
   }
   body.has-ui .cmd {
     border: 12px solid transparent;
@@ -110,8 +119,37 @@
     padding: 8px 12px; z-index: 4; pointer-events: none; font-size: 14px;
   }
   #fps {
-    position: absolute; left: 10px; top: 58px; z-index: 4;
+    position: absolute;
+    left: calc(10px + env(safe-area-inset-left));
+    top: calc(58px + env(safe-area-inset-top));
+    z-index: 4;
     background: rgba(0,0,0,0.55); padding: 2px 6px; border-radius: 6px; font-size: 12px;
+    pointer-events: none;
+  }
+  #rotate {
+    position: absolute; inset: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: center;
+    padding:
+      calc(24px + env(safe-area-inset-top))
+      calc(20px + env(safe-area-inset-right))
+      calc(24px + env(safe-area-inset-bottom))
+      calc(20px + env(safe-area-inset-left));
+    background:
+      radial-gradient(ellipse at center, rgba(18, 36, 42, 0.78), rgba(6, 10, 14, 0.92));
+    color: var(--ink);
+    text-align: center;
+  }
+  #rotate[hidden] { display: none !important; }
+  .rotate-panel { max-width: 320px; }
+  .rotate-icon {
+    width: 96px; height: 96px; margin: 0 auto 8px;
+    animation: rotate-hint 1.8s ease-in-out infinite;
+  }
+  .rotate-panel h2 { margin: 0 0 8px; font-size: 28px; color: var(--gold); }
+  .rotate-panel p { margin: 0; font-size: 16px; line-height: 1.45; }
+  @keyframes rotate-hint {
+    0%, 100% { transform: rotate(-16deg); }
+    50% { transform: rotate(78deg); }
   }
   .overlay {
     position: absolute; inset: 0; z-index: 6;
@@ -149,14 +187,62 @@
   .load-ui p { margin: 8px 0 0; text-align: center; text-shadow: 0 2px 6px #000; }
   .bar { height: 10px; background: rgba(0,0,0,0.45); border: 1px solid var(--gold); border-radius: 99px; overflow: hidden; }
   #load-fill { height: 100%; width: 0; background: linear-gradient(90deg, #2a8f96, #f0d78a); }
-  @media (orientation: landscape) and (max-height: 520px) {
-    #dock { left: auto; right: 8px; top: 58px; bottom: 8px; width: 210px; flex-direction: column; align-items: stretch; }
-    #cmd-col { margin-left: 0; align-items: stretch; overflow: auto; }
-    #cmds { grid-template-columns: 1fr 1fr; }
-    #minimap-wrap { width: 92px; height: 92px; }
-    .brand { display: none; }
+  /* Phone / small-tablet landscape: HUD hugs the edges so the map stays open. */
+  @media (orientation: landscape) {
+    #topbar {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      min-height: 0;
+      gap: 8px;
+    }
+    .res-cluster {
+      min-height: 44px;
+      padding: 0 8px;
+      background: linear-gradient(180deg, rgba(42, 32, 20, 0.94), rgba(16, 14, 12, 0.9));
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }
+    .chrome-btns { margin-left: auto; gap: 6px; }
+    #dock {
+      top: auto;
+      width: auto;
+      align-items: flex-end;
+    }
+    #minimap-wrap { width: 96px; height: 96px; }
+    #cmd-col {
+      margin-left: auto;
+      align-items: flex-end;
+      max-height: 46vh;
+      max-width: min(42vw, 320px);
+      overflow: auto;
+      touch-action: pan-y;
+    }
+    #sel-line { font-size: 12px; max-width: 100%; }
+    #cmds { grid-template-columns: repeat(3, minmax(64px, 86px)); gap: 4px; }
+    .cmd { min-height: 44px; min-width: 44px; padding: 2px 4px 3px; }
+    .cmd b { font-size: 14px; }
+    .cmd small { font-size: 10px; }
+    #toast { top: calc(56px + env(safe-area-inset-top)); }
+    #fps { top: calc(56px + env(safe-area-inset-top)); }
   }
-  @media (max-width: 380px) {
+  @media (orientation: landscape) and (max-height: 420px) {
+    #minimap-wrap { width: 76px; height: 76px; }
+    .res { font-size: 13px; min-height: 44px; }
+    .res img { width: 18px; height: 18px; }
+    #topbar button { min-height: 44px; padding: 0 8px; }
+    #cmds { grid-template-columns: repeat(3, minmax(56px, 76px)); }
+    .cmd b { font-size: 13px; }
+    #sel-line { display: none; }
+  }
+  @media (orientation: landscape) and (min-width: 900px) and (min-height: 430px) {
+    #minimap-wrap { width: 112px; height: 112px; }
+    #cmds { grid-template-columns: repeat(3, minmax(72px, 100px)); }
+    #sel-line { display: block; }
+  }
+  @media (orientation: portrait) and (max-width: 520px) {
     #cmds { grid-template-columns: repeat(3, minmax(68px, 1fr)); }
     .cmd b { font-size: 14px; }
   }
@@ -166,12 +252,16 @@
 <div id="app">
   <div id="stage"><canvas id="game"></canvas></div>
   <header id="topbar">
-    <div class="res"><img id="icon-gold" alt="" src="assets/ui/icon_gold_64.png" width="22" height="22"><span id="n-gold">0</span></div>
-    <div class="res"><img id="icon-wood" alt="" src="assets/ui/icon_wood_64.png" width="22" height="22"><span id="n-wood">0</span></div>
-    <div class="res"><img id="icon-pop" alt="" src="assets/ui/icon_population_64.png" width="22" height="22"><span id="n-pop">0/0</span></div>
+    <div class="res-cluster">
+      <div class="res"><img id="icon-gold" alt="" src="assets/ui/icon_gold_64.png" width="22" height="22"><span id="n-gold">0</span></div>
+      <div class="res"><img id="icon-wood" alt="" src="assets/ui/icon_wood_64.png" width="22" height="22"><span id="n-wood">0</span></div>
+      <div class="res"><img id="icon-pop" alt="" src="assets/ui/icon_population_64.png" width="22" height="22"><span id="n-pop">0/0</span></div>
+    </div>
     <div class="spacer"></div>
-    <button id="btn-pause" type="button">暂停</button>
-    <button id="btn-help" type="button">帮助</button>
+    <div class="chrome-btns">
+      <button id="btn-pause" type="button">暂停</button>
+      <button id="btn-help" type="button">帮助</button>
+    </div>
   </header>
   <div id="toast" hidden></div>
   <div id="fps" hidden>0 FPS</div>
@@ -186,6 +276,7 @@
   <div id="help" class="overlay" hidden>
     <div class="card">
       <h2>潮炉之战</h2>
+      <p>请横屏游玩。竖屏时会出现提示，对局暂停，转回横屏后继续。</p>
       <p>你是潮汐城邦。炉岩氏族从内陆压来。摧毁对方主城即胜，自己的主城被毁即败。</p>
       <h3>资源</h3>
       <p>劳工开采金矿、砍伐林木，再送回主城。金和木用来建造、训练。</p>
@@ -214,6 +305,7 @@
   <div id="pause" class="overlay" hidden>
     <div class="card">
       <h2>已暂停</h2>
+      <button id="btn-shake" class="go" type="button">画面震动：开</button>
       <button id="btn-resume" class="go" type="button">继续</button>
     </div>
   </div>
@@ -223,6 +315,19 @@
       <h2 id="end-title">胜利</h2>
       <p id="end-sub"></p>
       <button id="end-restart" class="go" type="button">再战一次</button>
+    </div>
+  </div>
+
+  <div id="rotate" hidden>
+    <div class="rotate-panel">
+      <svg class="rotate-icon" viewBox="0 0 96 96" aria-hidden="true">
+        <rect x="28" y="14" width="40" height="64" rx="6" fill="none" stroke="#e6c56a" stroke-width="4"/>
+        <circle cx="48" cy="68" r="3" fill="#e6c56a"/>
+        <path d="M18 40c2-14 14-24 30-24" fill="none" stroke="#8ee0d8" stroke-width="4" stroke-linecap="round"/>
+        <path d="M44 10l6 8-10 2" fill="#8ee0d8"/>
+      </svg>
+      <h2>请旋转手机</h2>
+      <p>横屏才能操作。<br>对局已暂停，转回横屏后继续。</p>
     </div>
   </div>
 

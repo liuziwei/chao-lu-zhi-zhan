@@ -164,9 +164,20 @@
     state.box = null;
 
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    var pinchD = 0;
+    var pinchZ = 1;
+
+    function fingerDist() {
+      var pts = [];
+      ptrs.forEach(function (p) { pts.push(p); });
+      if (pts.length < 2) return 0;
+      return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+
     canvas.addEventListener('pointerdown', function (e) {
+      if (state.rotateHold) return;
       if (state.phase !== 'playing' && state.phase !== 'victory' && state.phase !== 'defeat') return;
-      canvas.setPointerCapture(e.pointerId);
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointers */ }
       e.preventDefault();
       var p = canvasPos(canvas, e);
       ptrs.set(e.pointerId, {
@@ -174,7 +185,11 @@
         moved: false, button: e.button, type: e.pointerType, box: false
       });
       state.lastPointer = e.pointerType;
-      if (ptrs.size >= 2) state.box = null;
+      if (ptrs.size >= 2) {
+        state.box = null;
+        pinchD = fingerDist();
+        pinchZ = state.cam.zoom;
+      }
     }, { passive: false });
 
     canvas.addEventListener('pointermove', function (e) {
@@ -194,6 +209,15 @@
         var c1 = centroid();
         state.cam.x -= (c1.x - c0.x) / state.cam.zoom;
         state.cam.y -= (c1.y - c0.y) / state.cam.zoom;
+        var dist = fingerDist();
+        if (pinchD > 16 && dist > 16) {
+          var before = g.Render.screenToWorld(state, c1.x, c1.y);
+          state.cam.zoom = Math.max(0.45, Math.min(1.35, pinchZ * (dist / pinchD)));
+          state.cam.userZoom = true;
+          var after = g.Render.screenToWorld(state, c1.x, c1.y);
+          state.cam.x += before.x - after.x;
+          state.cam.y += before.y - after.y;
+        }
         clampCam(state);
         state.box = null;
         return;

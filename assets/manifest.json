@@ -857,6 +857,8 @@
      },
      "attack": {
       "frames": 6,
+      "hit_frame": 3,
+      "fps": 12,
       "cols": 6,
       "rows": 8,
       "file@2x": "units/faction_a/a_worker_attack@2x.png",
@@ -957,6 +959,8 @@
      },
      "attack": {
       "frames": 6,
+      "hit_frame": 3,
+      "fps": 12,
       "cols": 6,
       "rows": 8,
       "file@2x": "units/faction_a/a_melee_attack@2x.png",
@@ -1057,6 +1061,8 @@
      },
      "attack": {
       "frames": 6,
+      "hit_frame": 3,
+      "fps": 12,
       "cols": 6,
       "rows": 8,
       "file@2x": "units/faction_a/a_ranged_attack@2x.png",
@@ -1157,6 +1163,8 @@
      },
      "attack": {
       "frames": 6,
+      "hit_frame": 3,
+      "fps": 12,
       "cols": 6,
       "rows": 8,
       "file@2x": "units/faction_b/b_worker_attack@2x.png",
@@ -1257,6 +1265,8 @@
      },
      "attack": {
       "frames": 6,
+      "hit_frame": 3,
+      "fps": 12,
       "cols": 6,
       "rows": 8,
       "file@2x": "units/faction_b/b_melee_attack@2x.png",
@@ -1357,6 +1367,8 @@
      },
      "attack": {
       "frames": 6,
+      "hit_frame": 3,
+      "fps": 12,
       "cols": 6,
       "rows": 8,
       "file@2x": "units/faction_b/b_ranged_attack@2x.png",
@@ -1570,6 +1582,25 @@
     1920
    ]
   }
+ },
+ "fx": {
+  "note": "Optional effect sheets. Leave file@2x empty to keep procedural canvas FX. Drop PNGs under assets/fx/ and fill the paths; frame size, cols, rows, anchor and fps then drive the sprite. Missing files fall back to procedural sparks.",
+  "spark": { "file@2x": "", "file@1x": "", "frame@2x": [32, 32], "frame@1x": [16, 16], "anchor@1x": [8, 8], "cols": 4, "rows": 1, "fps": 12 },
+  "chip": { "file@2x": "", "file@1x": "", "frame@2x": [32, 32], "frame@1x": [16, 16], "anchor@1x": [8, 8], "cols": 4, "rows": 1, "fps": 12 },
+  "dust": { "file@2x": "", "file@1x": "", "frame@2x": [32, 32], "frame@1x": [16, 16], "anchor@1x": [8, 8], "cols": 4, "rows": 1, "fps": 10 },
+  "smoke": { "file@2x": "", "file@1x": "", "frame@2x": [64, 64], "frame@1x": [32, 32], "anchor@1x": [16, 16], "cols": 4, "rows": 1, "fps": 8 },
+  "fire": { "file@2x": "", "file@1x": "", "frame@2x": [64, 64], "frame@1x": [32, 32], "anchor@1x": [16, 28], "cols": 4, "rows": 1, "fps": 10 },
+  "trail": { "file@2x": "", "file@1x": "", "frame@2x": [32, 16], "frame@1x": [16, 8], "anchor@1x": [8, 4], "cols": 1, "rows": 1, "fps": 1 },
+  "glow": { "file@2x": "", "file@1x": "", "frame@2x": [64, 64], "frame@1x": [32, 32], "anchor@1x": [16, 16], "cols": 1, "rows": 1, "fps": 1 },
+  "hit": { "file@2x": "", "file@1x": "", "frame@2x": [64, 64], "frame@1x": [32, 32], "anchor@1x": [16, 16], "cols": 4, "rows": 1, "fps": 16 }
+ },
+ "landscape_skin": {
+  "note": "Optional landscape HUD skins. Empty paths keep the current enamel buttons. button_normal uses the same 9-slice as ui.button when a file is set.",
+  "button_normal": { "file@2x": "", "file@1x": "", "size@2x": [96, 96], "size@1x": [48, 48], "anchor@1x": [24, 24], "cols": 1, "rows": 1 },
+  "button_pressed": { "file@2x": "", "file@1x": "", "size@2x": [96, 96], "size@1x": [48, 48], "anchor@1x": [24, 24], "cols": 1, "rows": 1 },
+  "button_disabled": { "file@2x": "", "file@1x": "", "size@2x": [96, 96], "size@1x": [48, 48], "anchor@1x": [24, 24], "cols": 1, "rows": 1 },
+  "panel": { "file@2x": "", "file@1x": "", "size@2x": [256, 128], "size@1x": [128, 64], "anchor@1x": [0, 0], "cols": 1, "rows": 1 },
+  "minimap_frame": { "file@2x": "", "file@1x": "", "size@2x": [360, 360], "size@1x": [180, 180], "anchor@1x": [0, 0], "cols": 1, "rows": 1 }
  },
  "preview": [
   "preview/overview.png",

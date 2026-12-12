@@ -453,8 +453,11 @@
     var fallbacks = [];
     var jobs = [];
 
-    function add(id, primary2x, frame2, frame1, anchor1, cols, rows, prefer) {
-      jobs.push({ id: id, primary2x: primary2x, frame2: frame2, frame1: frame1, anchor1: anchor1, cols: cols, rows: rows, prefer: prefer });
+    function add(id, primary2x, frame2, frame1, anchor1, cols, rows, prefer, meta) {
+      jobs.push({
+        id: id, primary2x: primary2x, frame2: frame2, frame1: frame1, anchor1: anchor1,
+        cols: cols, rows: rows, prefer: prefer, meta: meta || null
+      });
     }
 
     var tiles = manifest.terrain.tiles;
@@ -478,7 +481,10 @@
       var u = items[name];
       Object.keys(u.animations).forEach(function (anim) {
         var a = u.animations[anim];
-        add('unit.' + name + '.' + anim, a['file@2x'], u['frame_size@2x'], u['frame_size@1x'], u['anchor@1x'], a.cols, a.rows, scale);
+        add('unit.' + name + '.' + anim, a['file@2x'], u['frame_size@2x'], u['frame_size@1x'], u['anchor@1x'], a.cols, a.rows, scale, {
+          hitFrame: a.hit_frame,
+          fps: a.fps
+        });
       });
     });
 
@@ -498,15 +504,37 @@
     add('ui.icon.wood', 'ui/icon_wood_64.png', [64, 64], [64, 64], [32, 32], 1, 1, 1);
     add('ui.icon.population', 'ui/icon_population_64.png', [64, 64], [64, 64], [32, 32], 1, 1, 1);
 
+    function queueOptional(group, prefix) {
+      if (!group || typeof group !== 'object') return;
+      Object.keys(group).forEach(function (name) {
+        var fx = group[name];
+        if (!fx || typeof fx !== 'object' || !fx['file@2x']) return;
+        add(prefix + name, fx['file@2x'], fx['frame@2x'] || fx['size@2x'] || [32, 32], fx['frame@1x'] || fx['size@1x'] || [16, 16], fx['anchor@1x'] || [8, 8], fx.cols || 1, fx.rows || 1, scale, { fps: fx.fps, hitFrame: fx.hit_frame });
+      });
+    }
+    queueOptional(manifest.fx, 'fx.');
+    queueOptional(manifest.landscape_skin, 'ui.landscape.');
+
     var done = 0;
     for (var i = 0; i < jobs.length; i++) {
       var job = jobs[i];
       var loaded = null;
       if (!force) loaded = await loadScaled(job.primary2x, job.prefer || scale);
       art[job.id] = adopt(job.id, loaded, job.frame2, job.frame1, job.anchor1, job.cols, job.rows, fallbacks);
+      if (loaded && loaded.rel) art[job.id].rel = loaded.rel;
+      if (job.meta) {
+        if (job.meta.hitFrame != null) art[job.id].hitFrame = job.meta.hitFrame;
+        if (job.meta.fps) art[job.id].fps = job.meta.fps;
+      }
       done++;
       if (onProgress) onProgress(done / jobs.length, job.id);
       if (i % 4 === 3) await new Promise(function (r) { setTimeout(r, 0); });
+    }
+
+    var skin = art['ui.landscape.button_normal'];
+    if (skin && skin.source === 'file' && skin.rel && typeof document !== 'undefined') {
+      document.documentElement.style.setProperty('--ls-button', 'url("assets/' + skin.rel + '")');
+      document.body.classList.add('has-ls-skin');
     }
 
     var fileCount = 0;

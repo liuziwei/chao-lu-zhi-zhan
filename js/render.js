@@ -102,7 +102,7 @@
         state.art['unit.' + e.fac + '_' + e.kind + '.idle'];
       if (!asset) return null;
       var n = asset.cols || 1;
-      var fps = g.Sim.FPS[anim] || 6;
+      var fps = asset.fps || g.Sim.FPS[anim] || 6;
       var loop = anim === 'idle' || anim === 'walk';
       var f = Math.floor((e.animT || 0) * fps);
       if (loop) f = ((f % n) + n) % n;
@@ -160,7 +160,95 @@
   }
 
   function drawShadow(ctx, state, w, rx, ry) {
-    ctx.drawImage(state.shadow, w.x - rx, w.y - ry, rx * 2, ry * 2);
+    var q = state.quality;
+    if (q && q.shadows === false) return;
+    ctx.drawImage(state.shadow, w.x - rx + 7, w.y - ry + 5, rx * 2, ry * 2);
+  }
+
+  function qualityOf(state) {
+    return state.quality || { level: 2, shadows: true, vignette: true, glow: true, smooth: 'medium' };
+  }
+
+  function vignetteLayer(state) {
+    var w = state.view.w | 0;
+    var h = state.view.h | 0;
+    if (w < 1 || h < 1) return null;
+    if (state._vig && state._vigW === w && state._vigH === h) return state._vig;
+    var c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    var vctx = c.getContext('2d');
+    var g = vctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.28, w * 0.5, h * 0.55, Math.max(w, h) * 0.68);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(4,8,12,0.4)');
+    vctx.fillStyle = g;
+    vctx.fillRect(0, 0, w, h);
+    state._vig = c;
+    state._vigW = w;
+    state._vigH = h;
+    return c;
+  }
+
+  function drawCrystal(ctx, state, ent) {
+    var x = ent._wx;
+    var y = ent._wy - (ent.sw >= 3 ? 58 : 40);
+    var pulse = 0.62 + Math.sin((state.time || 0) * 3.1 + ent.id) * 0.22;
+    var rgb = ent.fac === 'a' ? '130,220,210' : '232,126,72';
+    var grd = ctx.createRadialGradient(x, y, 1, x, y, 30);
+    grd.addColorStop(0, 'rgba(' + rgb + ',' + (0.9 * pulse) + ')');
+    grd.addColorStop(1, 'rgba(' + rgb + ',0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.arc(x, y, 30, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawParticle(ctx, state, p) {
+    var alpha = Math.max(0, p.life / (p.max || 0.001));
+    var asset = state.art && state.art['fx.' + p.kind];
+    if (asset && asset.source === 'file' && asset.img) {
+      var cols = asset.cols || 1;
+      var col = Math.min(cols - 1, Math.floor((1 - alpha) * cols));
+      ctx.globalAlpha = alpha;
+      blit(ctx, asset, col, 0, p.x, p.y, 1, false);
+      ctx.globalAlpha = 1;
+      return;
+    }
+    var z = state.cam.zoom || 1;
+    var sz = Math.max(p.size, 4.5 / z);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = p.color;
+    if (p.kind === 'smoke') {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, sz * (1.55 - alpha * 0.35), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.kind === 'fire') {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, sz, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.fillStyle = 'rgba(255,220,140,0.95)';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - 1 / z, Math.max(1.5 / z, sz * 0.45), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.kind === 'dust') {
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, sz * 1.5, sz * 0.62, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.kind === 'chip' || p.kind === 'leaf') {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot || 0);
+      ctx.fillRect(-sz, -sz * 0.35, sz * 2, sz * 0.7);
+      ctx.restore();
+    } else if (p.kind === 'trail') {
+      ctx.fillRect(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+    } else {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(2 / z, sz * 0.7), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 
   function drawHP(ctx, state, x, y, ratio) {
@@ -195,16 +283,18 @@
     if (!canvas) return;
     var ctx = canvas.getContext('2d', { alpha: false });
     var dpr = state.view.dpr || 1;
+    var q = qualityOf(state);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingQuality = q.smooth || 'medium';
     ctx.fillStyle = '#102028';
     ctx.fillRect(0, 0, state.view.w, state.view.h);
     var shakeX = 0;
     var shakeY = 0;
-    if (state.shake > 0) {
-      shakeX = (Math.random() - 0.5) * state.shake * 24;
-      shakeY = (Math.random() - 0.5) * state.shake * 24;
+    if (state.fxShake !== false && state.shake > 0) {
+      var amp = Math.min(4.5, state.shake * 12);
+      shakeX = (Math.random() - 0.5) * 2 * amp;
+      shakeY = (Math.random() - 0.5) * 2 * amp;
     }
     ctx.save();
     ctx.translate(shakeX, shakeY);
@@ -280,11 +370,25 @@
       var rx = ent.cls === 'unit' ? 16 * (state.unitScale || 1) : 22 * (ent.sw || 1);
       drawShadow(ctx, state, { x: ent._wx, y: ent._wy }, rx, rx * 0.42);
       if (!fr) continue;
+      var jx = 0;
+      var jy = 0;
+      if (ent.wiggle > 0) {
+        jx = Math.sin(ent.wiggle * 48) * 3.2;
+        jy = Math.cos(ent.wiggle * 48) * 1.1;
+      }
       ctx.save();
       if (ent.cls === 'unit' && ent.dead) ctx.globalAlpha = Math.max(0, 1 - (ent.dieT || 0) / 1.05);
       else if (ent._vis === 1 && ent.fac !== 'a') ctx.globalAlpha = 0.72;
       else if (ent.constructing) ctx.globalAlpha = 0.92;
-      blit(ctx, fr.asset, fr.col, fr.row, ent._wx, ent._wy, fr.extra, false);
+      if (q.glow && ent.kind === 'main' && ent.cls === 'building') drawCrystal(ctx, state, ent);
+      blit(ctx, fr.asset, fr.col, fr.row, ent._wx + jx, ent._wy + jy, fr.extra, false);
+      if (ent.flash > 0) {
+        ctx.globalAlpha = Math.min(0.85, ent.flash / 0.16);
+        ctx.fillStyle = '#fff8ee';
+        ctx.beginPath();
+        ctx.ellipse(ent._wx + jx, ent._wy + jy - 18, rx * 0.55, rx * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
       if (ent.cargoType) {
         ctx.fillStyle = ent.cargoType === 'gold' ? '#f2d56a' : '#8a5a32';
         ctx.beginPath();
@@ -308,6 +412,15 @@
     state.projectiles.forEach(function (p) {
       var a = g.ISO.gridToWorld(p.x, p.y, state.origin);
       var b = g.ISO.gridToWorld(p.x - (p.dx || 0) * 0.12, p.y - (p.dy || 0) * 0.12, state.origin);
+      if (q.glow) {
+        var glow = ctx.createRadialGradient(a.x, a.y, 0, a.x, a.y, 12);
+        glow.addColorStop(0, p.fac === 'a' ? 'rgba(210,245,255,0.85)' : 'rgba(255,190,110,0.85)');
+        glow.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.strokeStyle = p.fac === 'a' ? '#e7f7ff' : '#ffb15a';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -316,19 +429,12 @@
       ctx.stroke();
     });
 
-    state.particles.forEach(function (p) {
-      var alpha = Math.max(0, p.life / p.max);
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = p.color;
-      if (p.kind === 'smoke' || p.kind === 'fire') {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * (1.4 - alpha), 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.fillRect(p.x, p.y, p.size, p.size);
+    var pool = state.particlePool;
+    if (pool) {
+      for (var pi = 0; pi < pool.length; pi++) {
+        if (pool[pi].alive) drawParticle(ctx, state, pool[pi]);
       }
-      ctx.globalAlpha = 1;
-    });
+    }
 
     if (state.marker) {
       var mw = g.ISO.gridToWorld(state.marker.gx, state.marker.gy, state.origin);
@@ -341,13 +447,22 @@
     state.floaters.forEach(function (f) {
       ctx.globalAlpha = Math.max(0, f.life / f.max);
       ctx.fillStyle = f.color;
-      ctx.font = '700 14px sans-serif';
+      ctx.font = '700 ' + Math.round(16 / (state.cam.zoom || 1)) + 'px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(f.text, f.x, f.y);
       ctx.globalAlpha = 1;
     });
 
     ctx.restore();
+
+    if (q.vignette) {
+      var vig = vignetteLayer(state);
+      if (vig) ctx.drawImage(vig, 0, 0, state.view.w, state.view.h);
+      var day = ((state.time || 0) % 160) / 160;
+      var warm = Math.sin(day * Math.PI);
+      ctx.fillStyle = warm > 0.45 ? 'rgba(255, 206, 140, 0.045)' : 'rgba(70, 120, 150, 0.06)';
+      ctx.fillRect(0, 0, state.view.w, state.view.h);
+    }
 
     /* Screen-space bars */
     for (var h = 0; h < list.length; h++) {
@@ -376,11 +491,11 @@
 
     if (state.showFps) {
       ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fillRect(8, 52, 92, 22);
+      ctx.fillRect(8, 52, 108, 22);
       ctx.fillStyle = '#f6edd4';
       ctx.font = '12px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText((state.fps || 0).toFixed(0) + ' FPS', 14, 67);
+      ctx.fillText((state.fps || 0).toFixed(0) + ' FPS Q' + (q.level == null ? 2 : q.level), 14, 67);
     }
   }
 

@@ -10,7 +10,8 @@
     speed: q.get('speed') ? Number(q.get('speed')) : (q.get('autotest') ? 16 : 1),
     showFps: q.get('fps') === '1',
     forceProc: q.get('art') === 'proc',
-    showHelp: !q.get('autotest') && !q.get('scenario') && q.get('play') !== '1'
+    showHelp: !q.get('autotest') && !q.get('scenario') && q.get('play') !== '1',
+    fxShake: q.get('shake') !== '0'
   };
 
   var state = null;
@@ -36,7 +37,7 @@
     var r = stage.getBoundingClientRect();
     var raw = window.devicePixelRatio || 1;
     var cap = Math.min(r.width, r.height) < 520 ? 1.5 : 2;
-    var dpr = Math.max(1, Math.min(raw, cap));
+    var dpr = state.forceDpr ? state.forceDpr : Math.max(1, Math.min(raw, cap));
     var canvas = state.canvas;
     canvas.style.width = r.width + 'px';
     canvas.style.height = r.height + 'px';
@@ -67,6 +68,10 @@
     return {
       ready: true,
       phase: state.phase,
+      paused: !!state.paused,
+      rotateHold: !!state.rotateHold,
+      quality: state.quality ? state.quality.level : 2,
+      fxShake: state.fxShake !== false,
       time: state.time,
       speed: state.speed,
       gold: state.players.a.gold,
@@ -81,6 +86,8 @@
       halls: halls,
       counts: counts,
       stats: state.stats,
+      particles: state.particlePool ? state.particlePool.reduce(function (n, p) { return n + (p.alive ? 1 : 0); }, 0) : 0,
+      floaters: state.floaters.length,
       errors: state.errors.slice(),
       log: state.log.slice(-12),
       assetMode: state.artMode,
@@ -145,8 +152,81 @@
       for (var i = 0; i < fpsSamples.length; i++) sum += fpsSamples[i];
       state.fpsAvg = fpsSamples.length ? sum / fpsSamples.length : fps;
       var el = document.getElementById('fps');
-      if (el && state.showFps) el.textContent = state.fps.toFixed(0) + ' FPS';
+      if (el && state.showFps) {
+        var qn = state.quality ? state.quality.level : 2;
+        el.textContent = state.fps.toFixed(0) + ' FPS · Q' + qn;
+      }
     }
+  }
+
+  function applyQuality(q) {
+    if (q.level >= 2) {
+      q.particleMul = 1; q.shadows = true; q.vignette = true; q.glow = true; q.smooth = 'medium';
+    } else if (q.level === 1) {
+      q.particleMul = 0.45; q.shadows = true; q.vignette = true; q.glow = false; q.smooth = 'low';
+    } else {
+      q.particleMul = 0.2; q.shadows = false; q.vignette = false; q.glow = false; q.smooth = 'low';
+    }
+  }
+
+  function tuneQuality(real) {
+    var q = state.quality;
+    if (!q) return;
+    q.warm = (q.warm || 0) + real;
+    var inst = real > 0.0008 ? Math.min(120, 1 / real) : q.fpsEma || 60;
+    q.fpsEma = q.fpsEma == null ? inst : q.fpsEma * 0.9 + inst * 0.1;
+    q.cool = Math.max(0, (q.cool || 0) - real);
+    if (q.warm < 2.5 || q.cool > 0) return;
+    if (q.fpsEma < 40 && q.level > 0) {
+      q.level--;
+      applyQuality(q);
+      q.cool = 2.4;
+      if (q.level === 0 && !state.forceDpr && (window.devicePixelRatio || 1) > 1.05) {
+        state.forceDpr = 1;
+        resize();
+      }
+    } else if (q.fpsEma > 55 && q.level < 2) {
+      q.level++;
+      applyQuality(q);
+      if (q.level === 2 && state.forceDpr) {
+        state.forceDpr = 0;
+        resize();
+      }
+      q.cool = 3.2;
+    }
+  }
+
+  function isLandscape() {
+    return window.innerWidth > window.innerHeight;
+  }
+
+  function syncOrient() {
+    var landscape = isLandscape();
+    var overlay = document.getElementById('rotate');
+    if (overlay) overlay.hidden = landscape;
+    document.body.classList.toggle('is-portrait', !landscape);
+    document.body.classList.toggle('is-landscape', landscape);
+    if (state) state.rotateHold = !landscape;
+  }
+
+  function tryLockLandscape() {
+    function lock() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          var p = screen.orientation.lock('landscape');
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        }
+      } catch (e) { /* unsupported */ }
+    }
+    try {
+      if (document.fullscreenEnabled && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+        var fs = document.documentElement.requestFullscreen();
+        if (fs && typeof fs.then === 'function') fs.then(lock, lock);
+        else lock();
+        return;
+      }
+    } catch (e) { /* ignore */ }
+    lock();
   }
 
   function frame(now) {
@@ -154,7 +234,9 @@
     var real = Math.min(0.05, (now - loopLast) / 1000);
     loopLast = now;
     if (state.shake > 0) state.shake = Math.max(0, state.shake - real);
-    if (!state.paused && state.phase === 'playing') {
+    tuneQuality(real);
+    var hold = state.rotateHold || state.paused;
+    if (!hold && state.phase === 'playing') {
       var simDt = real * (state.speed || 1);
       var guard = 0;
       while (simDt > 0 && guard++ < 24) {
@@ -202,6 +284,21 @@
       state.paused = false;
       document.getElementById('pause').hidden = true;
     });
+    var shakeBtn = document.getElementById('btn-shake');
+    function paintShake() {
+      if (!shakeBtn) return;
+      var on = state ? state.fxShake !== false : OPTS.fxShake;
+      shakeBtn.textContent = on ? '画面震动：开' : '画面震动：关';
+    }
+    if (shakeBtn) {
+      shakeBtn.addEventListener('click', function () {
+        if (!state) return;
+        state.fxShake = state.fxShake === false;
+        if (!state.fxShake) state.shake = 0;
+        paintShake();
+      });
+    }
+    paintShake();
     document.getElementById('end-restart').addEventListener('click', function () { location.reload(); });
     document.getElementById('fps').hidden = !OPTS.showFps;
   }
@@ -217,10 +314,16 @@
     wireChrome();
     pickKeyart();
     window.addEventListener('resize', function () {
+      syncOrient();
       pickKeyart();
       resize();
       if (state && state.focus && !state.cam.userZoom) Input.focusOn(state, state.focus.gx, state.focus.gy);
     });
+    window.addEventListener('orientationchange', syncOrient);
+    document.addEventListener('pointerdown', function once() {
+      document.removeEventListener('pointerdown', once, true);
+      tryLockLandscape();
+    }, true);
     var fill = document.getElementById('load-fill');
     var label = document.getElementById('load-text');
     try {
@@ -239,6 +342,7 @@
         autotest: OPTS.autotest,
         scenario: OPTS.scenario,
         speed: OPTS.speed,
+        fxShake: OPTS.fxShake,
         art: pack.art,
         artMode: pack.mode,
         artFallbacks: pack.fallbacks
@@ -254,6 +358,7 @@
       if (OPTS.scenario === 'skirmish') {
         for (var j = 0; j < 28; j++) Sim.step(state, 1 / 30);
       }
+      syncOrient();
       resize();
       Input.bind(state);
       Input.focusOn(state, state.focus.gx, state.focus.gy);
@@ -272,6 +377,7 @@
     }
   }
 
+  syncOrient();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

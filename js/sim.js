@@ -208,25 +208,53 @@
     return null;
   }
 
+  function initPool(state, n) {
+    var pool = new Array(n);
+    for (var i = 0; i < n; i++) pool[i] = { alive: false };
+    state.particlePool = pool;
+    state.particleCursor = 0;
+    state.particleCap = n;
+  }
+
   function burst(state, wx, wy, n, opt) {
-    var arr = state.particles;
+    var pool = state.particlePool;
+    if (!pool || n <= 0) return;
     opt = opt || {};
+    var mul = state.quality && state.quality.particleMul != null ? state.quality.particleMul : 1;
+    if (mul <= 0) return;
+    n = Math.round(n * mul);
+    if (n < 1) return;
     for (var i = 0; i < n; i++) {
-      if (arr.length >= state.particleCap) arr.shift();
+      var p = pool[state.particleCursor];
+      state.particleCursor = (state.particleCursor + 1) % pool.length;
       var a = Math.random() * Math.PI * 2;
       var s = (opt.speed || 40) * (0.35 + Math.random());
-      arr.push({
-        x: wx, y: wy,
-        vx: Math.cos(a) * s,
-        vy: Math.sin(a) * s + (opt.up || 0),
-        life: opt.life || 0.45,
-        max: opt.life || 0.45,
-        size: opt.size || 3,
-        color: opt.color || '#fff',
-        grav: opt.grav == null ? 0 : opt.grav,
-        kind: opt.kind || 'spark'
-      });
+      p.alive = true;
+      p.x = wx;
+      p.y = wy;
+      p.vx = Math.cos(a) * s;
+      p.vy = Math.sin(a) * s * 0.55 + (opt.up || 0);
+      p.life = opt.life || 0.45;
+      p.max = p.life;
+      p.size = opt.size || 3;
+      p.color = opt.color || '#fff';
+      p.grav = opt.grav == null ? 0 : opt.grav;
+      p.kind = opt.kind || 'spark';
+      p.rot = Math.random() * Math.PI * 2;
     }
+  }
+
+  function clipAnim(state, unit, anim) {
+    var asset = state.art && state.art['unit.' + unit.fac + '_' + unit.kind + '.' + anim];
+    var cols = asset && asset.cols ? asset.cols : (anim === 'idle' ? 4 : 6);
+    var fps = asset && asset.fps ? asset.fps : (FPS[anim] || 8);
+    var hit = asset && asset.hitFrame != null ? asset.hitFrame : Math.min(3, Math.max(0, cols - 1));
+    return { cols: cols, fps: fps, hit: hit };
+  }
+
+  function addShake(state, amount) {
+    if (state.fxShake === false) return;
+    state.shake = Math.max(state.shake || 0, amount);
   }
 
   function entAnchor(e) {
@@ -398,7 +426,8 @@
       e.animT = 0;
       state.stats.killed[e.fac]++;
       var wu = entWorld(state, e);
-      burst(state, wu.x, wu.y - 16, 8, { color: '#d7c4a4', kind: 'dust', speed: 36, life: 0.5 });
+      burst(state, wu.x, wu.y - 16, 10, { color: '#f4efe4', kind: 'dust', speed: 52, life: 0.55, size: 4 });
+      burst(state, wu.x, wu.y - 22, 7, { color: '#e7d7a4', kind: 'spark', speed: 78, life: 0.36, size: 2 });
     } else {
       if (e.blocks) { mark(state, e, -1); e.blocks = false; }
       e.remove = true;
@@ -408,7 +437,7 @@
       burst(state, wb.x, wb.y - 20, 12, { color: '#e07030', kind: 'fire', speed: 50, up: -20, life: 0.55, grav: -30 });
       state.decals.push({ x: wb.x, y: wb.y, r: 18 * e.sw, life: 999 });
       if (state.decals.length > 24) state.decals.shift();
-      state.shake = Math.max(state.shake || 0, e.kind === 'main' ? 0.45 : 0.2);
+      addShake(state, e.kind === 'main' ? 0.34 : 0.2);
       log(state, 'destroyed ' + e.fac + ' ' + e.kind + (srcFac ? ' by ' + srcFac : ''));
     }
   }
@@ -416,10 +445,24 @@
   function deal(state, fac, dmg, tgt) {
     if (!tgt || tgt.dead || tgt.remove || tgt.kind === 'stump') return;
     var mul = (state.mods[fac] && state.mods[fac].dmg) || 1;
-    tgt.hp -= dmg * mul;
+    var dealt = dmg * mul;
+    tgt.hp -= dealt;
+    tgt.flash = 0.16;
+    tgt.wiggle = 0.22;
     state.stats.hits++;
     var w = entWorld(state, tgt);
-    burst(state, w.x, w.y - 18, 6, { color: fac === 'a' ? '#d7f4ff' : '#ffc56a', kind: 'spark', speed: 70, life: 0.28, grav: 20 });
+    burst(state, w.x, w.y - 18, 6, { color: fac === 'a' ? '#d7f4ff' : '#ffc56a', kind: 'spark', speed: 70, life: 0.28, grav: 20, size: 2.5 });
+    if (state.floaters.length < 48) {
+      state.floaters.push({
+        x: w.x + (Math.random() - 0.5) * 12,
+        y: w.y - 30,
+        text: String(Math.max(1, Math.round(dealt))),
+        life: 0.7,
+        max: 0.7,
+        color: '#fff6e4'
+      });
+    }
+    if (tgt.kind === 'main') addShake(state, 0.16);
     if (tgt.hp <= 0) kill(state, tgt, fac);
   }
 
@@ -455,6 +498,12 @@
     else if (walkable(state, fx, Math.floor(unit.ty))) unit.tx = nx;
     var dir = g.ISO.dirFromGrid(sx, sy);
     if (dir != null) unit.dir = dir;
+    unit._dust = (unit._dust || 0) - dt;
+    if (unit._dust <= 0) {
+      unit._dust = 0.22;
+      var feet = entWorld(state, unit);
+      burst(state, feet.x, feet.y, 1, { kind: 'dust', color: 'rgba(92,74,48,0.55)', speed: 14, life: 0.32, size: 3, grav: 8 });
+    }
     return Math.hypot(dest.x - unit.tx, dest.y - unit.ty) < 0.12;
   }
 
@@ -484,10 +533,11 @@
       unit.animT = 0;
       unit.hitDone = false;
     }
-    var prev = Math.floor(unit.animT * FPS.attack);
+    var spec = clipAnim(state, unit, 'attack');
+    var prev = Math.floor(unit.animT * spec.fps);
     unit.animT += dt;
-    var frame = Math.floor(unit.animT * FPS.attack);
-    if (!unit.hitDone && prev < HIT && frame >= HIT) {
+    var frame = Math.floor(unit.animT * spec.fps);
+    if (!unit.hitDone && prev < spec.hit && frame >= spec.hit) {
       unit.hitDone = true;
       if (unit.kind === 'ranged') {
         state.projectiles.push({
@@ -500,7 +550,7 @@
         deal(state, unit.fac, unit.dmg, tgt);
       }
     }
-    if (frame >= 6) unit.swinging = false;
+    if (frame >= spec.cols) unit.swinging = false;
   }
 
   function nearestFoe(state, unit, radius, wantUnits, wantBuildings) {
@@ -612,6 +662,12 @@
     var mul = (state.mods[unit.fac] && state.mods[unit.fac].build) || 1;
     b.progress += dt / (b.buildTime * mul);
     b.hp = Math.min(b.maxHp, b.maxHp * (0.35 + 0.65 * Math.max(0, b.progress)));
+    if (Math.random() < dt * 5) {
+      var dust = entWorld(state, b);
+      burst(state, dust.x + (Math.random() - 0.5) * 24, dust.y - 8, 2, {
+        kind: 'dust', color: 'rgba(168,140,96,0.7)', speed: 22, life: 0.45, size: 3.5, up: -16, grav: 10
+      });
+    }
     if (b.progress >= 1) {
       b.progress = 1;
       b.constructing = false;
@@ -628,9 +684,10 @@
     unit.moving = false;
     if (unit.dead) {
       unit.anim = 'death';
+      var death = clipAnim(state, unit, 'death');
       unit.animT += dt;
       unit.dieT = (unit.dieT || 0) + dt;
-      if (unit.dieT > 1.05) unit.remove = true;
+      if (unit.dieT > Math.max(1.05, death.cols / Math.max(1, death.fps) + 0.2)) unit.remove = true;
       return;
     }
     var order = unit.order;
@@ -789,13 +846,23 @@
   }
 
   function tickParticles(state, dt) {
-    for (var i = state.particles.length - 1; i >= 0; i--) {
-      var p = state.particles[i];
-      p.life -= dt;
-      if (p.life <= 0) { state.particles.splice(i, 1); continue; }
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vy += (p.grav || 0) * dt;
+    var pool = state.particlePool;
+    if (pool) {
+      for (var i = 0; i < pool.length; i++) {
+        var p = pool[i];
+        if (!p.alive) continue;
+        p.life -= dt;
+        if (p.life <= 0) { p.alive = false; continue; }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += (p.grav || 0) * dt;
+        p.rot += dt * 4;
+      }
+    }
+    for (var e = 0; e < state.ents.length; e++) {
+      var ent = state.ents[e];
+      if (ent.flash > 0) ent.flash = Math.max(0, ent.flash - dt * 3.4);
+      if (ent.wiggle > 0) ent.wiggle = Math.max(0, ent.wiggle - dt * 1.6);
     }
     for (var f = state.floaters.length - 1; f >= 0; f--) {
       state.floaters[f].life -= dt;
@@ -1054,7 +1121,7 @@
       projectiles: [],
       floaters: [],
       decals: [],
-      particleCap: 150,
+      particleCap: 220,
       marker: null,
       selected: new Set(),
       selectMode: false,
@@ -1086,6 +1153,12 @@
       errors: [],
       toast: { msg: '', t: 0 },
       shake: 0,
+      fxShake: opts.fxShake !== false,
+      rotateHold: false,
+      quality: opts.quality || {
+        level: 2, particleMul: 1, shadows: true, vignette: true, glow: true,
+        smooth: 'medium', fpsEma: 60, warm: 0, cool: 0
+      },
       cam: { x: 0, y: 0, zoom: 0.72, userZoom: false },
       view: { w: 390, h: 700, dpr: 1 },
       unitScale: 1.45,
@@ -1098,7 +1171,8 @@
       seed: opts.seed || 7,
       opts: opts
     };
-    if (scenario === 'skirmish') { state.ai.a = false; state.ai.b = false; }
+    initPool(state, 220);
+    if (scenario === 'skirmish' || scenario === 'battle') { state.ai.a = false; state.ai.b = false; }
     buildTerrain(state, rng);
 
     function addMain(fac, tx, ty) {
@@ -1172,9 +1246,10 @@
     if (autotest !== 'defeat') bootEconomy(state, 'a');
     bootEconomy(state, 'b');
     if (autotest === 'defeat') spawnWave(state);
-    if (scenario === 'skirmish') spawnSkirmish(state);
+    if (autotest === 'victory') launchVictoryStrike(state);
+    if (scenario === 'skirmish' || scenario === 'battle') spawnSkirmish(state);
     recount(state);
-    state.focus = scenario === 'skirmish' ? { gx: 13.2, gy: 12.2 }
+    state.focus = (scenario === 'skirmish' || scenario === 'battle') ? { gx: 13.2, gy: 12.2 }
       : scenario === 'economy' ? { gx: 11.1, gy: 20.4 }
       : { gx: mainA.tx + 1.5, gy: mainA.ty + 1.5 };
     var probe = g.ISO.gridToWorld(3, 5, { x: 0, y: 0 });
@@ -1183,6 +1258,39 @@
       state.errors.push('iso inverse failed');
     }
     return state;
+  }
+
+  function launchVictoryStrike(state) {
+    var hall = null;
+    for (var i = 0; i < state.ents.length; i++) {
+      if (state.ents[i].kind === 'main' && state.ents[i].fac === 'b') hall = state.ents[i];
+    }
+    if (!hall) return;
+    var n = 0;
+    for (var y = hall.ty - 2; y <= hall.ty + hall.sh + 1 && n < 8; y++) {
+      for (var x = hall.tx - 2; x <= hall.tx + hall.sw + 1 && n < 8; x++) {
+        var inside = x >= hall.tx && x < hall.tx + hall.sw && y >= hall.ty && y < hall.ty + hall.sh;
+        if (inside || !walkable(state, x, y)) continue;
+        var u = makeUnit('a', n < 6 ? 'melee' : 'ranged', x + 0.5, y + 0.5);
+        u.order = { t: 'attack', id: hall.id, resume: null };
+        pushEnt(state, u);
+        n++;
+      }
+    }
+    log(state, 'victory strike ' + n);
+  }
+
+  function reinforceBattle(state) {
+    ['a', 'b'].forEach(function (fac) {
+      if (countArmy(state, fac) >= 6) return;
+      for (var i = 0; i < 3; i++) {
+        var x = (fac === 'a' ? 11.2 : 14.2) + (i % 2) * 0.7;
+        var y = 12.2 + i * 0.45;
+        var u = makeUnit(fac, i === 2 ? 'ranged' : 'melee', x, y);
+        u.order = { t: 'amove', x: fac === 'a' ? 14.5 : 11.2, y: 12.2 };
+        pushEnt(state, u);
+      }
+    });
   }
 
   function spawnSkirmish(state) {
@@ -1232,6 +1340,13 @@
     }
     state.ents = keep;
     recount(state);
+    if (state.scenario === 'battle') {
+      state._battleT = (state._battleT || 0) + dt;
+      if (state._battleT > 4) {
+        state._battleT = 0;
+        reinforceBattle(state);
+      }
+    }
     checkEnd(state);
     if (state.autotest && Math.floor(state.time) !== Math.floor(state.time - dt) && Math.floor(state.time) % 3 === 0) {
       var ha = 0; var hb = 0;
