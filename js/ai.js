@@ -278,7 +278,7 @@
     var armyQueued = queuedKind(state, fac, 'melee') + queuedKind(state, fac, 'ranged');
     barracks.forEach(function (b) {
       if (b.queue.length >= 2) return;
-      if (army.length + armyQueued >= 8) return;
+      if (army.length + armyQueued >= 10) return;
       if (cap - reserved <= 0) return;
       var melee = count(state, fac, 'melee', false) + queuedKind(state, fac, 'melee');
       var ranged = count(state, fac, 'ranged', false) + queuedKind(state, fac, 'ranged');
@@ -291,7 +291,19 @@
     if (!hall) return;
     var hx = hall.tx + hall.sw / 2;
     var hy = hall.ty + hall.sh / 2;
-    if (!state.playerAssault && army.length >= 4) {
+    /* Defend first: an enemy near our hall pulls the home army back, as a player would. */
+    var home = list(state, fac, function (b) { return b.kind === 'main' && !b.constructing; })[0];
+    if (home && !state.playerAssault) {
+      var cx = home.tx + home.sw / 2;
+      var cy = home.ty + home.sh / 2;
+      var raider = null;
+      for (var r = 0; r < state.ents.length; r++) {
+        var en = state.ents[r];
+        if (en.fac === 'b' && en.cls === 'unit' && !en.dead && Math.hypot(en.tx - cx, en.ty - cy) < 8) { raider = en; break; }
+      }
+      if (raider && army.length) g.Sim.orderAttack(state, army.filter(function (u) { return !u.order || u.order.t !== 'attack'; }), raider.tx, raider.ty);
+    }
+    if (!state.playerAssault && army.length >= 6) {
       state.playerAssault = true;
       g.Sim.orderAttack(state, army, hx, hy);
       g.Sim.log(state, 'player attack-move ' + army.length);
