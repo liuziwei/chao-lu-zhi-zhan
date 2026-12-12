@@ -1,0 +1,1581 @@
+{
+ "project": "潮炉之战 Tide & Forge — original RTS art",
+ "license": "Original, owned in-house. No third-party IP.",
+ "coordinate_system": {
+  "projection": "2:1 isometric",
+  "tile@1x": [
+   128,
+   64
+  ],
+  "tile@2x": [
+   256,
+   128
+  ],
+  "grid_to_screen@1x": "sx=(gx-gy)*64, sy=(gx+gy)*32  (tile top vertex)",
+  "light": "upper-left",
+  "scales": "@2x files are the master; @1x = exact half-size"
+ },
+ "terrain": {
+  "tiles": {
+   "grass_0": {
+    "file@2x": "terrain/grass_0@2x.png",
+    "file@1x": "terrain/grass_0@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "base"
+   },
+   "dirt_0": {
+    "file@2x": "terrain/dirt_0@2x.png",
+    "file@1x": "terrain/dirt_0@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "base"
+   },
+   "water_0": {
+    "file@2x": "terrain/water_0@2x.png",
+    "file@1x": "terrain/water_0@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "base"
+   },
+   "grass_1": {
+    "file@2x": "terrain/grass_1@2x.png",
+    "file@1x": "terrain/grass_1@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "base_variant"
+   },
+   "grass_2": {
+    "file@2x": "terrain/grass_2@2x.png",
+    "file@1x": "terrain/grass_2@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "base_variant"
+   },
+   "dirt_1": {
+    "file@2x": "terrain/dirt_1@2x.png",
+    "file@1x": "terrain/dirt_1@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "base_variant"
+   },
+   "dirt_2": {
+    "file@2x": "terrain/dirt_2@2x.png",
+    "file@1x": "terrain/dirt_2@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "base_variant"
+   },
+   "shore_01": {
+    "file@2x": "terrain/shore_01@2x.png",
+    "file@1x": "terrain/shore_01@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "shore_02": {
+    "file@2x": "terrain/shore_02@2x.png",
+    "file@1x": "terrain/shore_02@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "shore_03": {
+    "file@2x": "terrain/shore_03@2x.png",
+    "file@1x": "terrain/shore_03@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "shore_04": {
+    "file@2x": "terrain/shore_04@2x.png",
+    "file@1x": "terrain/shore_04@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "shore_05": {
+    "file@2x": "terrain/shore_05@2x.png",
+    "file@1x": "terrain/shore_05@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "shore_06": {
+    "file@2x": "terrain/shore_06@2x.png",
+    "file@1x": "terrain/shore_06@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "shore_07": {
+    "file@2x": "terrain/shore_07@2x.png",
+    "file@1x": "terrain/shore_07@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "shore_08": {
+    "file@2x": "terrain/shore_08@2x.png",
+    "file@1x": "terrain/shore_08@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "shore_09": {
+    "file@2x": "terrain/shore_09@2x.png",
+    "file@1x": "terrain/shore_09@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "shore_10": {
+    "file@2x": "terrain/shore_10@2x.png",
+    "file@1x": "terrain/shore_10@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "shore_11": {
+    "file@2x": "terrain/shore_11@2x.png",
+    "file@1x": "terrain/shore_11@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "shore_12": {
+    "file@2x": "terrain/shore_12@2x.png",
+    "file@1x": "terrain/shore_12@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "shore_13": {
+    "file@2x": "terrain/shore_13@2x.png",
+    "file@1x": "terrain/shore_13@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "shore_14": {
+    "file@2x": "terrain/shore_14@2x.png",
+    "file@1x": "terrain/shore_14@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_01": {
+    "file@2x": "terrain/grass_dirt_01@2x.png",
+    "file@1x": "terrain/grass_dirt_01@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_02": {
+    "file@2x": "terrain/grass_dirt_02@2x.png",
+    "file@1x": "terrain/grass_dirt_02@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_03": {
+    "file@2x": "terrain/grass_dirt_03@2x.png",
+    "file@1x": "terrain/grass_dirt_03@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_04": {
+    "file@2x": "terrain/grass_dirt_04@2x.png",
+    "file@1x": "terrain/grass_dirt_04@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_05": {
+    "file@2x": "terrain/grass_dirt_05@2x.png",
+    "file@1x": "terrain/grass_dirt_05@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_06": {
+    "file@2x": "terrain/grass_dirt_06@2x.png",
+    "file@1x": "terrain/grass_dirt_06@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_07": {
+    "file@2x": "terrain/grass_dirt_07@2x.png",
+    "file@1x": "terrain/grass_dirt_07@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_08": {
+    "file@2x": "terrain/grass_dirt_08@2x.png",
+    "file@1x": "terrain/grass_dirt_08@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_09": {
+    "file@2x": "terrain/grass_dirt_09@2x.png",
+    "file@1x": "terrain/grass_dirt_09@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_10": {
+    "file@2x": "terrain/grass_dirt_10@2x.png",
+    "file@1x": "terrain/grass_dirt_10@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_11": {
+    "file@2x": "terrain/grass_dirt_11@2x.png",
+    "file@1x": "terrain/grass_dirt_11@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_12": {
+    "file@2x": "terrain/grass_dirt_12@2x.png",
+    "file@1x": "terrain/grass_dirt_12@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_13": {
+    "file@2x": "terrain/grass_dirt_13@2x.png",
+    "file@1x": "terrain/grass_dirt_13@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   },
+   "grass_dirt_14": {
+    "file@2x": "terrain/grass_dirt_14@2x.png",
+    "file@1x": "terrain/grass_dirt_14@1x.png",
+    "size@2x": [
+     256,
+     128
+    ],
+    "size@1x": [
+     128,
+     64
+    ],
+    "anchor": "tile center (128,64)@2x / (64,32)@1x",
+    "group": "transition"
+   }
+  },
+  "transition_rule": "marching squares on tile corners. Index = N*8+E*4+S*2+W*1, bit=1 means the corner is the OTHER terrain (water for shore_XX, dirt for grass_dirt_XX). 0 -> grass_0, 15 -> water_0 / dirt_0. Corners: N=top vertex, E=right, S=bottom, W=left. Covers straight edges (3,6,9,12), outer corners (1,2,4,8), inner corners (7,11,13,14), diagonals (5,10)."
+ },
+ "props": {
+  "trees": {
+   "sheet@2x": "terrain/trees_sheet@2x.png",
+   "sheet@1x": "terrain/trees_sheet@1x.png",
+   "frame_size@2x": [
+    256,
+    320
+   ],
+   "frame_size@1x": [
+    128,
+    160
+   ],
+   "cols": 4,
+   "rows": 1,
+   "frame_order": [
+    "tree_broadleaf",
+    "tree_pine",
+    "tree_twisted",
+    "tree_stump"
+   ],
+   "anchor@2x": [
+    128,
+    294
+   ],
+   "anchor@1x": [
+    64,
+    147
+   ],
+   "anchor_meaning": "center of the footprint on the ground (trunk base for trees)",
+   "footprint_tiles": [
+    1,
+    1
+   ],
+   "singles": {
+    "tree_broadleaf": "terrain/tree_broadleaf@2x.png",
+    "tree_pine": "terrain/tree_pine@2x.png",
+    "tree_twisted": "terrain/tree_twisted@2x.png",
+    "tree_stump": "terrain/tree_stump@2x.png"
+   }
+  },
+  "goldmine": {
+   "sheet@2x": "terrain/goldmine_sheet@2x.png",
+   "sheet@1x": "terrain/goldmine_sheet@1x.png",
+   "frame_size@2x": [
+    540,
+    440
+   ],
+   "frame_size@1x": [
+    270,
+    220
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frame_order": [
+    "goldmine_full",
+    "goldmine_depleted"
+   ],
+   "anchor@2x": [
+    270,
+    303
+   ],
+   "anchor@1x": [
+    135,
+    151
+   ],
+   "anchor_meaning": "center of the footprint on the ground (trunk base for trees)",
+   "footprint_tiles": [
+    2,
+    2
+   ],
+   "singles": {
+    "goldmine_full": "terrain/goldmine_full@2x.png",
+    "goldmine_depleted": "terrain/goldmine_depleted@2x.png"
+   }
+  }
+ },
+ "buildings": {
+  "a_main": {
+   "faction": "faction_a",
+   "footprint_tiles": [
+    3,
+    3
+   ],
+   "sheet@2x": "buildings/faction_a/a_main_sheet@2x.png",
+   "sheet@1x": "buildings/faction_a/a_main_sheet@1x.png",
+   "frame_size@2x": [
+    800,
+    1128
+   ],
+   "frame_size@1x": [
+    400,
+    564
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frame_order": [
+    "construction",
+    "complete"
+   ],
+   "anchor@2x": [
+    400,
+    924
+   ],
+   "anchor@1x": [
+    200,
+    462
+   ],
+   "anchor_meaning": "ground center of the footprint diamond; footprint diamond width = 768 px @2x"
+  },
+  "a_barracks": {
+   "faction": "faction_a",
+   "footprint_tiles": [
+    2,
+    2
+   ],
+   "sheet@2x": "buildings/faction_a/a_barracks_sheet@2x.png",
+   "sheet@1x": "buildings/faction_a/a_barracks_sheet@1x.png",
+   "frame_size@2x": [
+    544,
+    520
+   ],
+   "frame_size@1x": [
+    272,
+    260
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frame_order": [
+    "construction",
+    "complete"
+   ],
+   "anchor@2x": [
+    272,
+    380
+   ],
+   "anchor@1x": [
+    136,
+    190
+   ],
+   "anchor_meaning": "ground center of the footprint diamond; footprint diamond width = 512 px @2x"
+  },
+  "a_house": {
+   "faction": "faction_a",
+   "footprint_tiles": [
+    2,
+    2
+   ],
+   "sheet@2x": "buildings/faction_a/a_house_sheet@2x.png",
+   "sheet@1x": "buildings/faction_a/a_house_sheet@1x.png",
+   "frame_size@2x": [
+    544,
+    517
+   ],
+   "frame_size@1x": [
+    272,
+    258
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frame_order": [
+    "construction",
+    "complete"
+   ],
+   "anchor@2x": [
+    272,
+    377
+   ],
+   "anchor@1x": [
+    136,
+    188
+   ],
+   "anchor_meaning": "ground center of the footprint diamond; footprint diamond width = 512 px @2x"
+  },
+  "b_main": {
+   "faction": "faction_b",
+   "footprint_tiles": [
+    3,
+    3
+   ],
+   "sheet@2x": "buildings/faction_b/b_main_sheet@2x.png",
+   "sheet@1x": "buildings/faction_b/b_main_sheet@1x.png",
+   "frame_size@2x": [
+    800,
+    748
+   ],
+   "frame_size@1x": [
+    400,
+    374
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frame_order": [
+    "construction",
+    "complete"
+   ],
+   "anchor@2x": [
+    400,
+    544
+   ],
+   "anchor@1x": [
+    200,
+    272
+   ],
+   "anchor_meaning": "ground center of the footprint diamond; footprint diamond width = 768 px @2x"
+  },
+  "b_barracks": {
+   "faction": "faction_b",
+   "footprint_tiles": [
+    2,
+    2
+   ],
+   "sheet@2x": "buildings/faction_b/b_barracks_sheet@2x.png",
+   "sheet@1x": "buildings/faction_b/b_barracks_sheet@1x.png",
+   "frame_size@2x": [
+    544,
+    498
+   ],
+   "frame_size@1x": [
+    272,
+    249
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frame_order": [
+    "construction",
+    "complete"
+   ],
+   "anchor@2x": [
+    272,
+    358
+   ],
+   "anchor@1x": [
+    136,
+    179
+   ],
+   "anchor_meaning": "ground center of the footprint diamond; footprint diamond width = 512 px @2x"
+  },
+  "b_house": {
+   "faction": "faction_b",
+   "footprint_tiles": [
+    2,
+    2
+   ],
+   "sheet@2x": "buildings/faction_b/b_house_sheet@2x.png",
+   "sheet@1x": "buildings/faction_b/b_house_sheet@1x.png",
+   "frame_size@2x": [
+    544,
+    465
+   ],
+   "frame_size@1x": [
+    272,
+    232
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frame_order": [
+    "construction",
+    "complete"
+   ],
+   "anchor@2x": [
+    272,
+    325
+   ],
+   "anchor@1x": [
+    136,
+    162
+   ],
+   "anchor_meaning": "ground center of the footprint diamond; footprint diamond width = 512 px @2x"
+  }
+ },
+ "units": {
+  "direction_lookup": "angle=atan2(dy_screen, dx_screen); index order in rows = S,SE,E,NE,N,NW,W,SW. NW/W/SW rows are pre-mirrored (flipX of NE/E/SE) and baked into the sheet.",
+  "fps_recommended": {
+   "idle": 6,
+   "walk": 10,
+   "attack": 12,
+   "death": 10
+  },
+  "attack_hit_frame": 3,
+  "items": {
+   "a_worker": {
+    "faction": "faction_a",
+    "role": "worker",
+    "frame_size@2x": [
+     128,
+     128
+    ],
+    "frame_size@1x": [
+     64,
+     64
+    ],
+    "anchor@2x": [
+     64,
+     118
+    ],
+    "anchor@1x": [
+     32,
+     59
+    ],
+    "row_direction_order": [
+     "S",
+     "SE",
+     "E",
+     "NE",
+     "N",
+     "NW",
+     "W",
+     "SW"
+    ],
+    "mirrored_rows": {
+     "NW": "flipX of NE",
+     "W": "flipX of E",
+     "SW": "flipX of SE"
+    },
+    "animations": {
+     "idle": {
+      "frames": 4,
+      "cols": 4,
+      "rows": 8,
+      "file@2x": "units/faction_a/a_worker_idle@2x.png",
+      "file@1x": "units/faction_a/a_worker_idle@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "loop": true
+     },
+     "walk": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_a/a_worker_walk@2x.png",
+      "file@1x": "units/faction_a/a_worker_walk@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": true
+     },
+     "attack": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_a/a_worker_attack@2x.png",
+      "file@1x": "units/faction_a/a_worker_attack@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": false
+     },
+     "death": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_a/a_worker_death@2x.png",
+      "file@1x": "units/faction_a/a_worker_death@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": false
+     }
+    },
+    "scale_note": "88px tall @2x"
+   },
+   "a_melee": {
+    "faction": "faction_a",
+    "role": "melee",
+    "frame_size@2x": [
+     128,
+     128
+    ],
+    "frame_size@1x": [
+     64,
+     64
+    ],
+    "anchor@2x": [
+     64,
+     118
+    ],
+    "anchor@1x": [
+     32,
+     59
+    ],
+    "row_direction_order": [
+     "S",
+     "SE",
+     "E",
+     "NE",
+     "N",
+     "NW",
+     "W",
+     "SW"
+    ],
+    "mirrored_rows": {
+     "NW": "flipX of NE",
+     "W": "flipX of E",
+     "SW": "flipX of SE"
+    },
+    "animations": {
+     "idle": {
+      "frames": 4,
+      "cols": 4,
+      "rows": 8,
+      "file@2x": "units/faction_a/a_melee_idle@2x.png",
+      "file@1x": "units/faction_a/a_melee_idle@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "loop": true
+     },
+     "walk": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_a/a_melee_walk@2x.png",
+      "file@1x": "units/faction_a/a_melee_walk@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": true
+     },
+     "attack": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_a/a_melee_attack@2x.png",
+      "file@1x": "units/faction_a/a_melee_attack@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": false
+     },
+     "death": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_a/a_melee_death@2x.png",
+      "file@1x": "units/faction_a/a_melee_death@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": false
+     }
+    },
+    "scale_note": "100px tall @2x"
+   },
+   "a_ranged": {
+    "faction": "faction_a",
+    "role": "ranged",
+    "frame_size@2x": [
+     128,
+     128
+    ],
+    "frame_size@1x": [
+     64,
+     64
+    ],
+    "anchor@2x": [
+     64,
+     118
+    ],
+    "anchor@1x": [
+     32,
+     59
+    ],
+    "row_direction_order": [
+     "S",
+     "SE",
+     "E",
+     "NE",
+     "N",
+     "NW",
+     "W",
+     "SW"
+    ],
+    "mirrored_rows": {
+     "NW": "flipX of NE",
+     "W": "flipX of E",
+     "SW": "flipX of SE"
+    },
+    "animations": {
+     "idle": {
+      "frames": 4,
+      "cols": 4,
+      "rows": 8,
+      "file@2x": "units/faction_a/a_ranged_idle@2x.png",
+      "file@1x": "units/faction_a/a_ranged_idle@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "loop": true
+     },
+     "walk": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_a/a_ranged_walk@2x.png",
+      "file@1x": "units/faction_a/a_ranged_walk@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": true
+     },
+     "attack": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_a/a_ranged_attack@2x.png",
+      "file@1x": "units/faction_a/a_ranged_attack@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": false
+     },
+     "death": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_a/a_ranged_death@2x.png",
+      "file@1x": "units/faction_a/a_ranged_death@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": false
+     }
+    },
+    "scale_note": "96px tall @2x"
+   },
+   "b_worker": {
+    "faction": "faction_b",
+    "role": "worker",
+    "frame_size@2x": [
+     128,
+     128
+    ],
+    "frame_size@1x": [
+     64,
+     64
+    ],
+    "anchor@2x": [
+     64,
+     118
+    ],
+    "anchor@1x": [
+     32,
+     59
+    ],
+    "row_direction_order": [
+     "S",
+     "SE",
+     "E",
+     "NE",
+     "N",
+     "NW",
+     "W",
+     "SW"
+    ],
+    "mirrored_rows": {
+     "NW": "flipX of NE",
+     "W": "flipX of E",
+     "SW": "flipX of SE"
+    },
+    "animations": {
+     "idle": {
+      "frames": 4,
+      "cols": 4,
+      "rows": 8,
+      "file@2x": "units/faction_b/b_worker_idle@2x.png",
+      "file@1x": "units/faction_b/b_worker_idle@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "loop": true
+     },
+     "walk": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_b/b_worker_walk@2x.png",
+      "file@1x": "units/faction_b/b_worker_walk@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": true
+     },
+     "attack": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_b/b_worker_attack@2x.png",
+      "file@1x": "units/faction_b/b_worker_attack@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": false
+     },
+     "death": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_b/b_worker_death@2x.png",
+      "file@1x": "units/faction_b/b_worker_death@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": false
+     }
+    },
+    "scale_note": "88px tall @2x"
+   },
+   "b_melee": {
+    "faction": "faction_b",
+    "role": "melee",
+    "frame_size@2x": [
+     128,
+     128
+    ],
+    "frame_size@1x": [
+     64,
+     64
+    ],
+    "anchor@2x": [
+     64,
+     118
+    ],
+    "anchor@1x": [
+     32,
+     59
+    ],
+    "row_direction_order": [
+     "S",
+     "SE",
+     "E",
+     "NE",
+     "N",
+     "NW",
+     "W",
+     "SW"
+    ],
+    "mirrored_rows": {
+     "NW": "flipX of NE",
+     "W": "flipX of E",
+     "SW": "flipX of SE"
+    },
+    "animations": {
+     "idle": {
+      "frames": 4,
+      "cols": 4,
+      "rows": 8,
+      "file@2x": "units/faction_b/b_melee_idle@2x.png",
+      "file@1x": "units/faction_b/b_melee_idle@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "loop": true
+     },
+     "walk": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_b/b_melee_walk@2x.png",
+      "file@1x": "units/faction_b/b_melee_walk@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": true
+     },
+     "attack": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_b/b_melee_attack@2x.png",
+      "file@1x": "units/faction_b/b_melee_attack@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": false
+     },
+     "death": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_b/b_melee_death@2x.png",
+      "file@1x": "units/faction_b/b_melee_death@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": false
+     }
+    },
+    "scale_note": "100px tall @2x"
+   },
+   "b_ranged": {
+    "faction": "faction_b",
+    "role": "ranged",
+    "frame_size@2x": [
+     128,
+     128
+    ],
+    "frame_size@1x": [
+     64,
+     64
+    ],
+    "anchor@2x": [
+     64,
+     118
+    ],
+    "anchor@1x": [
+     32,
+     59
+    ],
+    "row_direction_order": [
+     "S",
+     "SE",
+     "E",
+     "NE",
+     "N",
+     "NW",
+     "W",
+     "SW"
+    ],
+    "mirrored_rows": {
+     "NW": "flipX of NE",
+     "W": "flipX of E",
+     "SW": "flipX of SE"
+    },
+    "animations": {
+     "idle": {
+      "frames": 4,
+      "cols": 4,
+      "rows": 8,
+      "file@2x": "units/faction_b/b_ranged_idle@2x.png",
+      "file@1x": "units/faction_b/b_ranged_idle@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "loop": true
+     },
+     "walk": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_b/b_ranged_walk@2x.png",
+      "file@1x": "units/faction_b/b_ranged_walk@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": true
+     },
+     "attack": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_b/b_ranged_attack@2x.png",
+      "file@1x": "units/faction_b/b_ranged_attack@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": false
+     },
+     "death": {
+      "frames": 6,
+      "cols": 6,
+      "rows": 8,
+      "file@2x": "units/faction_b/b_ranged_death@2x.png",
+      "file@1x": "units/faction_b/b_ranged_death@1x.png",
+      "frame_order": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "loop": false
+     }
+    },
+    "scale_note": "96px tall @2x"
+   }
+  }
+ },
+ "ui": {
+  "button": {
+   "states": {
+    "normal": {
+     "file@2x": "ui/button_normal@2x.png",
+     "file@1x": "ui/button_normal@1x.png"
+    },
+    "pressed": {
+     "file@2x": "ui/button_pressed@2x.png",
+     "file@1x": "ui/button_pressed@1x.png"
+    },
+    "disabled": {
+     "file@2x": "ui/button_disabled@2x.png",
+     "file@1x": "ui/button_disabled@1x.png"
+    }
+   },
+   "size@2x": [
+    96,
+    96
+   ],
+   "size@1x": [
+    48,
+    48
+   ],
+   "nine_slice_margins@2x": {
+    "left": 28,
+    "top": 28,
+    "right": 28,
+    "bottom": 28
+   },
+   "nine_slice_margins@1x": {
+    "left": 14,
+    "top": 14,
+    "right": 14,
+    "bottom": 14
+   },
+   "center": "stretch",
+   "note": "center enamel is semi-transparent"
+  },
+  "selection_circle": {
+   "variants": {
+    "friendly": "ui/select_friendly@2x.png",
+    "enemy": "ui/select_enemy@2x.png",
+    "neutral": "ui/select_neutral@2x.png"
+   },
+   "size@2x": [
+    128,
+    64
+   ],
+   "size@1x": [
+    64,
+    32
+   ],
+   "anchor@2x": [
+    64,
+    32
+   ],
+   "anchor@1x": [
+    32,
+    16
+   ],
+   "usage": "draw under the unit; anchor = unit foot anchor; scale x1.5 for 2x2 buildings, x2.2 for 3x3"
+  },
+  "health_bar": {
+   "frame@2x": "ui/healthbar_frame@2x.png",
+   "frame_size@2x": [
+    112,
+    20
+   ],
+   "frame_size@1x": [
+    56,
+    10
+   ],
+   "fill_rect_in_frame@2x": [
+    6,
+    6,
+    100,
+    8
+   ],
+   "fill_rect_in_frame@1x": [
+    3,
+    3,
+    50,
+    4
+   ],
+   "fills": {
+    "green": "ui/healthbar_fill_green@2x.png",
+    "yellow": "ui/healthbar_fill_yellow@2x.png",
+    "red": "ui/healthbar_fill_red@2x.png"
+   },
+   "fill_size@2x": [
+    100,
+    8
+   ],
+   "thresholds": "green >60%, yellow 30-60%, red <30%; scale fill width by hp ratio (crop, don't squash)",
+   "position": "centered above unit, ~8px above sprite top"
+  },
+  "minimap_frame": {
+   "file@2x": "ui/minimap_frame@2x.png",
+   "size@2x": [
+    360,
+    360
+   ],
+   "size@1x": [
+    180,
+    180
+   ],
+   "map_window@2x": [
+    24,
+    24,
+    312,
+    312
+   ],
+   "map_window@1x": [
+    12,
+    12,
+    156,
+    156
+   ]
+  },
+  "icons": {
+   "gold": {
+    "64": "ui/icon_gold_64.png",
+    "128": "ui/icon_gold_128.png",
+    "anchor": "center"
+   },
+   "wood": {
+    "64": "ui/icon_wood_64.png",
+    "128": "ui/icon_wood_128.png",
+    "anchor": "center"
+   },
+   "population": {
+    "64": "ui/icon_population_64.png",
+    "128": "ui/icon_population_128.png",
+    "anchor": "center"
+   },
+   "sheet_128": {
+    "file": "ui/icons_sheet_128.png",
+    "cols": 3,
+    "frame": [
+     128,
+     128
+    ],
+    "order": [
+     "gold",
+     "wood",
+     "population"
+    ]
+   }
+  }
+ },
+ "keyart": {
+  "keyart/keyart_1920x1080.png": {
+   "size": [
+    1920,
+    1080
+   ],
+   "title": "潮炉之战"
+  },
+  "keyart/keyart_1920x1080_notitle.png": {
+   "size": [
+    1920,
+    1080
+   ]
+  },
+  "keyart/keyart_1080x1920.png": {
+   "size": [
+    1080,
+    1920
+   ],
+   "title": "潮炉之战"
+  },
+  "keyart/keyart_1080x1920_notitle.png": {
+   "size": [
+    1080,
+    1920
+   ]
+  }
+ },
+ "preview": [
+  "preview/overview.png",
+  "preview/scene_mock.png",
+  "preview/scene_mock_phone_390x844.png",
+  "preview/selfcheck_edges.png",
+  "preview/selfcheck.json"
+ ]
+}

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>潮炉之战</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23c4512a'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --gold: #e6c56a;
+    --gold-dim: #8a6a32;
+    --ink: #f6edd8;
+    --sea: #12343c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    position: fixed; inset: 0; width: 100%;
+    background: #102028;
+    color: var(--ink);
+    font-family: "WenQuanYi Micro Hei", "PingFang SC", "Noto Sans SC", "Droid Sans Fallback", sans-serif;
+    touch-action: none;
+    user-select: none;
+    overscroll-behavior: none;
+  }
+  #app { position: relative; width: 100%; height: 100%; }
+  #stage { position: absolute; inset: 0; }
+  #game { display: block; width: 100%; height: 100%; touch-action: none; }
+  #topbar {
+    position: absolute;
+    top: calc(8px + env(safe-area-inset-top));
+    left: 8px; right: 8px;
+    min-height: 44px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 8px;
+    background: linear-gradient(180deg, rgba(42, 32, 20, 0.94), rgba(16, 14, 12, 0.9));
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    z-index: 3;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+  }
+  .res { display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 15px; min-width: 0; }
+  .res img { width: 22px; height: 22px; }
+  .spacer { flex: 1; }
+  #topbar button, .textbtn {
+    min-width: 44px; min-height: 36px;
+    border: 1px solid var(--gold);
+    background: #1a3c44;
+    color: var(--ink);
+    border-radius: 8px;
+    font: inherit; font-size: 14px; font-weight: 700;
+  }
+  #dock {
+    position: absolute;
+    left: 8px; right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    display: flex; align-items: flex-end; gap: 8px;
+    z-index: 3; pointer-events: none;
+  }
+  #minimap-wrap { width: 112px; height: 112px; pointer-events: auto; flex: 0 0 auto; }
+  #minimap { width: 100%; height: 100%; touch-action: none; }
+  #cmd-col { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 100%; }
+  #sel-line {
+    pointer-events: none;
+    background: rgba(8, 12, 16, 0.55);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 13px;
+    text-shadow: 0 1px 2px #000;
+  }
+  #cmds {
+    pointer-events: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(76px, 96px));
+    gap: 6px;
+  }
+  .cmd {
+    min-height: 58px;
+    padding: 4px 6px 6px;
+    color: var(--ink);
+    font: inherit;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1px;
+    background: linear-gradient(#1a4e58, #0e2c34);
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+  }
+  body.has-ui .cmd {
+    border: 12px solid transparent;
+    border-radius: 0;
+    background: rgba(12, 32, 40, 0.35);
+    border-image: url("assets/ui/button_normal@2x.png") 28 fill / 12px / 0 stretch;
+  }
+  body.has-ui .cmd:active, body.has-ui .cmd.on {
+    border-image-source: url("assets/ui/button_pressed@2x.png");
+  }
+  body.has-ui .cmd:disabled {
+    border-image-source: url("assets/ui/button_disabled@2x.png");
+    color: #b7aa96;
+  }
+  .cmd b { font-size: 15px; line-height: 1.15; }
+  .cmd small { font-size: 10px; color: #e6d7b0; font-weight: 600; }
+  .cmd:disabled { opacity: 0.72; }
+  #toast {
+    position: absolute; left: 50%; top: 64px; transform: translateX(-50%);
+    background: rgba(20, 16, 12, 0.88); color: var(--ink);
+    border: 1px solid var(--gold); border-radius: 10px;
+    padding: 8px 12px; z-index: 4; pointer-events: none; font-size: 14px;
+  }
+  #fps {
+    position: absolute; left: 10px; top: 58px; z-index: 4;
+    background: rgba(0,0,0,0.55); padding: 2px 6px; border-radius: 6px; font-size: 12px;
+  }
+  .overlay {
+    position: absolute; inset: 0; z-index: 6;
+    background: rgba(6, 10, 14, 0.55);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .overlay[hidden] { display: none !important; }
+  .card {
+    width: min(440px, 100%);
+    max-height: min(78vh, 640px);
+    overflow: auto;
+    background: linear-gradient(180deg, #f4e6c8, #e4d0a4);
+    color: #2c2418;
+    border: 3px solid #8a6430;
+    border-radius: 16px;
+    padding: 16px 16px 18px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+  }
+  .card h2 { margin: 0 0 8px; font-size: 28px; text-align: center; }
+  .card h3 { margin: 12px 0 4px; font-size: 16px; }
+  .card p, .card li { font-size: 14px; line-height: 1.45; margin: 0 0 6px; }
+  .card ol, .card ul { margin: 0 0 6px; padding-left: 1.2em; }
+  .card .go {
+    display: block; width: 100%; margin-top: 12px;
+    min-height: 48px; font: inherit; font-size: 18px; font-weight: 800;
+    background: #1a4e58; color: #f6edd8; border: 2px solid #8a6430; border-radius: 10px;
+  }
+  #loading {
+    position: absolute; inset: 0; z-index: 7; background: #1a120c;
+  }
+  #loading[hidden] { display: none !important; }
+  #load-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .load-ui { position: absolute; left: 8%; right: 8%; bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .load-ui p { margin: 8px 0 0; text-align: center; text-shadow: 0 2px 6px #000; }
+  .bar { height: 10px; background: rgba(0,0,0,0.45); border: 1px solid var(--gold); border-radius: 99px; overflow: hidden; }
+  #load-fill { height: 100%; width: 0; background: linear-gradient(90deg, #2a8f96, #f0d78a); }
+  @media (orientation: landscape) and (max-height: 520px) {
+    #dock { left: auto; right: 8px; top: 58px; bottom: 8px; width: 210px; flex-direction: column; align-items: stretch; }
+    #cmd-col { margin-left: 0; align-items: stretch; overflow: auto; }
+    #cmds { grid-template-columns: 1fr 1fr; }
+    #minimap-wrap { width: 92px; height: 92px; }
+    .brand { display: none; }
+  }
+  @media (max-width: 380px) {
+    #cmds { grid-template-columns: repeat(3, minmax(68px, 1fr)); }
+    .cmd b { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="game"></canvas></div>
+  <header id="topbar">
+    <div class="res"><img id="icon-gold" alt="" src="assets/ui/icon_gold_64.png" width="22" height="22"><span id="n-gold">0</span></div>
+    <div class="res"><img id="icon-wood" alt="" src="assets/ui/icon_wood_64.png" width="22" height="22"><span id="n-wood">0</span></div>
+    <div class="res"><img id="icon-pop" alt="" src="assets/ui/icon_population_64.png" width="22" height="22"><span id="n-pop">0/0</span></div>
+    <div class="spacer"></div>
+    <button id="btn-pause" type="button">暂停</button>
+    <button id="btn-help" type="button">帮助</button>
+  </header>
+  <div id="toast" hidden></div>
+  <div id="fps" hidden>0 FPS</div>
+  <footer id="dock">
+    <div id="minimap-wrap"><canvas id="minimap" width="180" height="180"></canvas></div>
+    <div id="cmd-col">
+      <div id="sel-line">点选劳工、建筑或部队</div>
+      <div id="cmds"></div>
+    </div>
+  </footer>
+
+  <div id="help" class="overlay" hidden>
+    <div class="card">
+      <h2>潮炉之战</h2>
+      <p>你是潮汐城邦。炉岩氏族从内陆压来。摧毁对方主城即胜，自己的主城被毁即败。</p>
+      <h3>资源</h3>
+      <p>劳工开采金矿、砍伐林木，再送回主城。金和木用来建造、训练。</p>
+      <h3>建造与训练</h3>
+      <ul>
+        <li>选中劳工：可造民居（提高人口）、兵营、主城。绿格可放，红格不行。</li>
+        <li>选中主城：训练劳工。选中兵营：训练戟卫（近战）与弓手（远程）。</li>
+      </ul>
+      <h3>触屏</h3>
+      <ul>
+        <li>单指拖动：平移地图。</li>
+        <li>点一下：选中。已选部队时，点地面移动，点敌人攻击，点矿或树则采集。</li>
+        <li>「框选」打开后，单指拖动变成拉框多选。再点一次关闭。此时仍可用双指拖动来平移。</li>
+        <li>双指拖动：始终平移。</li>
+      </ul>
+      <h3>鼠标</h3>
+      <ul>
+        <li>左键点选或下令，左键拖动拉框。</li>
+        <li>右键移动、攻击或采集。中键拖动平移，滚轮缩放。</li>
+      </ul>
+      <p>攻击键：下一指点在地面是进攻推进，点在敌人身上是集火。巡逻会在两点之间来回并顺路交战。</p>
+      <button id="help-go" class="go" type="button">开始游戏</button>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay" hidden>
+    <div class="card">
+      <h2>已暂停</h2>
+      <button id="btn-resume" class="go" type="button">继续</button>
+    </div>
+  </div>
+
+  <div id="end" class="overlay" hidden>
+    <div class="card">
+      <h2 id="end-title">胜利</h2>
+      <p id="end-sub"></p>
+      <button id="end-restart" class="go" type="button">再战一次</button>
+    </div>
+  </div>
+
+  <div id="loading">
+    <img id="load-art" alt="">
+    <div class="load-ui">
+      <div class="bar"><div id="load-fill"></div></div>
+      <p id="load-text">正在集结部队…</p>
+    </div>
+  </div>
+</div>
+<script src="js/iso.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/input.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+<script>
+  document.body.classList.add('has-ui');
+</script>
+</body>
+</html>

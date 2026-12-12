@@ -1,0 +1,277 @@
+/* Boot, loop, and the hidden test hook window.__RUSH. */
+(function () {
+  'use strict';
+
+  var q = new URLSearchParams(location.search);
+  var OPTS = {
+    seed: Number(q.get('seed')) || 20261212,
+    autotest: q.get('autotest') || '',
+    scenario: q.get('scenario') || '',
+    speed: q.get('speed') ? Number(q.get('speed')) : (q.get('autotest') ? 16 : 1),
+    showFps: q.get('fps') === '1',
+    forceProc: q.get('art') === 'proc',
+    showHelp: !q.get('autotest') && !q.get('scenario') && q.get('play') !== '1'
+  };
+
+  var state = null;
+  var fpsFrames = 0;
+  var fpsLast = 0;
+  var fpsSamples = [];
+  var miniAt = 0;
+  var loopLast = 0;
+
+  function entityScale() {
+    if (OPTS.forceProc || q.get('scale') === '1') return 1;
+    if (q.get('scale') === '2') return 2;
+    var dpr = window.devicePixelRatio || 1;
+    var mem = navigator.deviceMemory || 8;
+    var small = Math.min(window.innerWidth, window.innerHeight) < 340;
+    if (mem <= 2 || small || dpr < 1.5) return 1;
+    return 2;
+  }
+
+  function resize() {
+    if (!state) return;
+    var stage = document.getElementById('stage');
+    var r = stage.getBoundingClientRect();
+    var raw = window.devicePixelRatio || 1;
+    var cap = Math.min(r.width, r.height) < 520 ? 1.5 : 2;
+    var dpr = Math.max(1, Math.min(raw, cap));
+    var canvas = state.canvas;
+    canvas.style.width = r.width + 'px';
+    canvas.style.height = r.height + 'px';
+    canvas.width = Math.max(1, Math.round(r.width * dpr));
+    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    state.view.w = r.width;
+    state.view.h = r.height;
+    state.view.dpr = dpr;
+    state.unitScale = Math.min(r.width, r.height) < 720 ? 1.48 : 1.18;
+    if (!state.cam.userZoom) state.cam.zoom = r.height >= r.width ? 0.72 : 0.56;
+    Input.clampCam(state);
+  }
+
+  function snapshot() {
+    if (!state) return { ready: false };
+    var counts = {
+      a: { worker: 0, melee: 0, ranged: 0, barracks: 0, house: 0, main: 0 },
+      b: { worker: 0, melee: 0, ranged: 0, barracks: 0, house: 0, main: 0 }
+    };
+    var halls = { a: 0, b: 0 };
+    state.ents.forEach(function (e) {
+      if (e.dead || e.remove) return;
+      if (counts[e.fac] && counts[e.fac][e.kind] != null) counts[e.fac][e.kind]++;
+      if (e.kind === 'main') halls[e.fac] = Math.ceil(e.hp);
+    });
+    var ids = [];
+    state.selected.forEach(function (id) { ids.push(id); });
+    return {
+      ready: true,
+      phase: state.phase,
+      time: state.time,
+      speed: state.speed,
+      gold: state.players.a.gold,
+      wood: state.players.a.wood,
+      pop: state.players.a.pop,
+      cap: state.players.a.cap,
+      fps: state.fps,
+      fpsAvg: state.fpsAvg,
+      selected: ids,
+      selectMode: state.selectMode,
+      camera: { x: state.cam.x, y: state.cam.y, zoom: state.cam.zoom },
+      halls: halls,
+      counts: counts,
+      stats: state.stats,
+      errors: state.errors.slice(),
+      log: state.log.slice(-12),
+      assetMode: state.artMode,
+      fallbacks: state.artFallbacks.length,
+      unitScale: state.unitScale,
+      dpr: state.view.dpr
+    };
+  }
+
+  function screenOf(id) {
+    var e = state.byId.get(id);
+    if (!e) return null;
+    var w = Sim.entWorld(state, e);
+    var s = Render.worldToScreen(state, w.x, w.y);
+    var r = state.canvas.getBoundingClientRect();
+    return { x: s.x, y: s.y, clientX: r.left + s.x, clientY: r.top + s.y, id: id };
+  }
+
+  function clientOfTile(tx, ty) {
+    var w = ISO.gridToWorld(tx + 0.5, ty + 0.5, state.origin);
+    var s = Render.worldToScreen(state, w.x, w.y);
+    var r = state.canvas.getBoundingClientRect();
+    return { x: s.x, y: s.y, clientX: r.left + s.x, clientY: r.top + s.y, tx: tx, ty: ty };
+  }
+
+  function entities() {
+    return state.ents.filter(function (e) { return !e.remove; }).map(function (e) {
+      return {
+        id: e.id, fac: e.fac, kind: e.kind, cls: e.cls,
+        tx: e.tx, ty: e.ty, hp: e.hp, dead: !!e.dead,
+        order: e.order ? e.order.t : null
+      };
+    });
+  }
+
+  window.__RUSH = {
+    ready: false,
+    errors: [],
+    snapshot: snapshot,
+    screenOf: screenOf,
+    clientOfTile: clientOfTile,
+    entities: entities
+  };
+
+  window.addEventListener('error', function (e) {
+    var msg = String(e.message || e);
+    window.__RUSH.errors.push(msg);
+    if (state) state.errors.push(msg);
+  });
+
+  function tickFps(now) {
+    if (!fpsLast) { fpsLast = now; return; }
+    fpsFrames++;
+    if (now - fpsLast >= 500) {
+      var fps = fpsFrames * 1000 / (now - fpsLast);
+      fpsFrames = 0;
+      fpsLast = now;
+      state.fps = fps;
+      if (state.time > 0.4 || state.scenario) fpsSamples.push(fps);
+      if (fpsSamples.length > 30) fpsSamples.shift();
+      var sum = 0;
+      for (var i = 0; i < fpsSamples.length; i++) sum += fpsSamples[i];
+      state.fpsAvg = fpsSamples.length ? sum / fpsSamples.length : fps;
+      var el = document.getElementById('fps');
+      if (el && state.showFps) el.textContent = state.fps.toFixed(0) + ' FPS';
+    }
+  }
+
+  function frame(now) {
+    if (!loopLast) loopLast = now;
+    var real = Math.min(0.05, (now - loopLast) / 1000);
+    loopLast = now;
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - real);
+    if (!state.paused && state.phase === 'playing') {
+      var simDt = real * (state.speed || 1);
+      var guard = 0;
+      while (simDt > 0 && guard++ < 24) {
+        var s = Math.min(0.05, simDt);
+        try {
+          Sim.step(state, s);
+          AI.tick(state, s);
+        } catch (err) {
+          state.errors.push(String(err && err.stack || err));
+          window.__RUSH.errors.push(String(err && err.message || err));
+          if (state.errors.length > 8) state.paused = true;
+          break;
+        }
+        simDt -= s;
+      }
+    }
+    Render.draw(state);
+    if (now - miniAt > 220) {
+      Render.drawMinimap(state);
+      miniAt = now;
+    }
+    UI.sync(state, real);
+    tickFps(now);
+    requestAnimationFrame(frame);
+  }
+
+  function wireChrome() {
+    document.getElementById('btn-help').addEventListener('click', function () {
+      document.getElementById('help').hidden = false;
+      document.getElementById('help-go').textContent = '关闭';
+    });
+    document.getElementById('help-go').addEventListener('click', function () {
+      document.getElementById('help').hidden = true;
+      if (state) state.paused = false;
+      var pause = document.getElementById('pause');
+      if (pause) pause.hidden = true;
+    });
+    document.getElementById('btn-pause').addEventListener('click', function () {
+      if (!state || state.phase !== 'playing') return;
+      state.paused = !state.paused;
+      document.getElementById('pause').hidden = !state.paused;
+    });
+    document.getElementById('btn-resume').addEventListener('click', function () {
+      if (!state) return;
+      state.paused = false;
+      document.getElementById('pause').hidden = true;
+    });
+    document.getElementById('end-restart').addEventListener('click', function () { location.reload(); });
+    document.getElementById('fps').hidden = !OPTS.showFps;
+  }
+
+  function pickKeyart() {
+    var img = document.getElementById('load-art');
+    if (!img || OPTS.forceProc) return;
+    var portrait = window.innerHeight >= window.innerWidth;
+    img.src = portrait ? 'assets/keyart/keyart_1080x1920.png' : 'assets/keyart/keyart_1920x1080.png';
+  }
+
+  async function boot() {
+    wireChrome();
+    pickKeyart();
+    window.addEventListener('resize', function () {
+      pickKeyart();
+      resize();
+      if (state && state.focus && !state.cam.userZoom) Input.focusOn(state, state.focus.gx, state.focus.gy);
+    });
+    var fill = document.getElementById('load-fill');
+    var label = document.getElementById('load-text');
+    try {
+      var res = await fetch('assets/manifest.json');
+      var manifest = await res.json();
+      label.textContent = '正在铺开海岸…';
+      var pack = await Assets.load(manifest, {
+        forceProc: OPTS.forceProc,
+        entityScale: entityScale()
+      }, function (p) {
+        fill.style.width = Math.floor(p * 100) + '%';
+        label.textContent = p < 1 ? '装载画卷 ' + Math.floor(p * 100) + '%' : '集结完毕';
+      });
+      state = Sim.create({
+        seed: OPTS.seed,
+        autotest: OPTS.autotest,
+        scenario: OPTS.scenario,
+        speed: OPTS.speed,
+        art: pack.art,
+        artMode: pack.mode,
+        artFallbacks: pack.fallbacks
+      });
+      state.canvas = document.getElementById('game');
+      state.minimap = document.getElementById('minimap');
+      state.showFps = OPTS.showFps;
+      state.shadow = Render.makeShadow();
+      Render.bakeTerrain(state);
+      if (OPTS.scenario === 'economy') {
+        for (var i = 0; i < 10 * 30; i++) { Sim.step(state, 1 / 30); AI.tick(state, 1 / 30); }
+      }
+      if (OPTS.scenario === 'skirmish') {
+        for (var j = 0; j < 28; j++) Sim.step(state, 1 / 30);
+      }
+      resize();
+      Input.bind(state);
+      Input.focusOn(state, state.focus.gx, state.focus.gy);
+      document.getElementById('loading').hidden = true;
+      if (OPTS.showHelp) {
+        state.paused = true;
+        document.getElementById('help').hidden = false;
+        document.getElementById('help-go').textContent = '开始游戏';
+      }
+      window.__RUSH.ready = true;
+      document.body.dataset.phase = 'playing';
+      requestAnimationFrame(frame);
+    } catch (err) {
+      label.textContent = '无法开始：' + (err && err.message ? err.message : err);
+      window.__RUSH.errors.push(String(err && err.stack || err));
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
